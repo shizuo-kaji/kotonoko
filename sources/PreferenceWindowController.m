@@ -16,6 +16,7 @@
 
 #import "DictionayArrayController.h"
 #import "EBookUtilities.h"
+#import "DictionaryPreferencePanes.h"
 
 
 enum {
@@ -120,12 +121,18 @@ static PreferenceWindowController *sSharedInstance = nil;
 		[_preferenceWindow setMenu:nil];
 		[_preferenceWindow center];
 		[self createToolbar];
+		// ツールバーの項目を全部見せる (以前は窓の幅が足りず「»」に隠れていた)
+		[_preferenceWindow setToolbarStyle:NSWindowToolbarStylePreference];
 		
+		// 「Mac・Web」「辞書セット」「タブ」は辞書が多くても扱えるよう, コードで作った画面に差し替える
+		_extraPane = [[ExtraDictionaryPane alloc] init];
+		_setPane = [[DictionarySetPane alloc] init];
+		_quickTabPane = [[QuickTabPane alloc] init];
 		_panelViews = [[NSDictionary alloc] initWithObjectsAndKeys:
 			_dictionaryPanel,	kTagEBook,
-			_networkPanel,		kTagNetworkDictionary,
-			_booksetPanel,		kTagBookSet,
-			_tagPanel,			kTagQuickTab,
+			[_extraPane view],	kTagNetworkDictionary,
+			[_setPane view],	kTagBookSet,
+			[_quickTabPane view], kTagQuickTab,
 			_fontPanel,			kTagFontAndColor,
 			_viewPanel,			kTagView,
 			_etcPanel,			kTagEtc, nil ];
@@ -141,6 +148,17 @@ static PreferenceWindowController *sSharedInstance = nil;
         _initialized = YES;
 	}
 	[_preferenceWindow makeKeyAndOrderFront:nil];
+}
+
+
+//-- showPanelWithIdentifier
+// 指定の画面を開く
+-(void) showPanelWithIdentifier:(NSString*) identifier
+{
+	[self showPanel:nil];
+	if (![_panelViews objectForKey:identifier]) return;
+	[[_preferenceWindow toolbar] setSelectedItemIdentifier:identifier];
+	[self switchPrefPanelById:identifier animate:YES];
 }
 
 
@@ -220,6 +238,7 @@ static PreferenceWindowController *sSharedInstance = nil;
 					animate:(BOOL) animate
 {
 	NSView* view = [_panelViews objectForKey:identifier];
+	if (!view || view == _displayedPanel) return;
 	NSRect windowFrame = [_preferenceWindow frame];
 	NSRect contentFrame = [_displayedPanel frame];
 	NSRect newFrame = [view frame];
@@ -227,7 +246,18 @@ static PreferenceWindowController *sSharedInstance = nil;
 	windowFrame.size.height += diff;
 	windowFrame.origin.y -= diff;
 	newFrame.origin = contentFrame.origin;
-	newFrame.size.width = contentFrame.size.width;
+	// 画面ごとの幅にする (辞書の画面は広め). 窓の中心は保つ
+	NSString* widthKey = [@"width:" stringByAppendingString:identifier];
+	NSNumber* designedWidth = [_panelWidths objectForKey:widthKey];
+	if (!designedWidth) {
+		designedWidth = @(MAX(newFrame.size.width, 560));
+		if (!_panelWidths) _panelWidths = [NSMutableDictionary dictionary];
+		[_panelWidths setObject:designedWidth forKey:widthKey];
+	}
+	CGFloat widthDiff = [designedWidth doubleValue] - contentFrame.size.width;
+	windowFrame.size.width += widthDiff;
+	windowFrame.origin.x -= floor(widthDiff / 2);
+	newFrame.size.width = [designedWidth doubleValue];
 	
     BOOL viewHeightSizable = (([view autoresizingMask] & NSViewHeightSizable) != 0);
 	[view setFrame:newFrame];

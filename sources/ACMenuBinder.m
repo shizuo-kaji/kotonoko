@@ -10,6 +10,7 @@
 #import "ACBindingItem.h"
 #import "ACMenuItem.h"
 #import "DictionaryBinder.h"
+#import "DictionaryCatalog.h"
 #import <objc/objc-runtime.h>
 
 
@@ -32,6 +33,7 @@ const void* kMenusBindingIdentifier = (void*)@"menus";
 //
 - (void)dealloc
 {
+	[[NSNotificationCenter defaultCenter] removeObserver:self];
 	[[_bindingItem observedController] removeObserver:self forKeyPath:[_bindingItem observedKeyPath]];
 }
 
@@ -157,8 +159,14 @@ const void* kMenusBindingIdentifier = (void*)@"menus";
 
 //-- adjustMenus
 // 
+// タブに出している辞書 (とショートカットのある辞書) をそのまま並べ, 残りは階層の下位メニューに入れる
 -(void) observeMenus:(ACBindingItem*) item;
 {
+	if (!_observingCatalog) {
+		_observingCatalog = YES;
+		[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(bindersDidChange:)
+													 name:DictionaryBindersDidChangeNotification object:nil];
+	}
 	NSArray* array = [[item observedController] valueForKey:[item observedKeyPath]];
 	[self removeAllMenus];
 	
@@ -166,8 +174,9 @@ const void* kMenusBindingIdentifier = (void*)@"menus";
 		NSEnumerator* e = [array objectEnumerator];
 		id it;
 		while(it = [e nextObject]){
+			if ([it respondsToSelector:@selector(quickTag)] && ![it quickTag] && [[it keyEquivalent] length] == 0) continue;
 			ACMenuItem* mi = [[ACMenuItem alloc] init];
-			[mi bind:@"title" toObject:it withKeyPath:@"title" options:nil];
+			[mi bind:@"title" toObject:it withKeyPath:@"tagName" options:nil];
 			[mi bind:@"keyEquivalent" toObject:it withKeyPath:@"keyEquivalent" options:nil];
 			[mi setTag:[it binderId]];
 			[mi setAction:@selector(handleMenuSelection:)];
@@ -175,7 +184,32 @@ const void* kMenusBindingIdentifier = (void*)@"menus";
 			[_menu addItem:mi];
 			_menuitems++;
 		}
+		DictionaryCatalog* catalog = [DictionaryCatalog sharedCatalog];
+		NSArray* tree = [catalog binderTree];
+		if ([tree count] > 0) {
+			[_menu addItem:[NSMenuItem separatorItem]];
+			_menuitems++;
+			for (CatalogNode* node in tree) {
+				NSMenuItem* mi = [catalog menuItemForNode:node action:@selector(handleMenuSelection:)];
+				if (!mi) continue;
+				[_menu addItem:mi];
+				_menuitems++;
+			}
+		}
 	}
+}
+
+
+//-- bindersDidChange
+// タブの選び方や辞書セットが変わったら作り直す (連続した変更はまとめる)
+-(void) bindersDidChange:(NSNotification*)note
+{
+	if (_rebuildScheduled) return;
+	_rebuildScheduled = YES;
+	dispatch_async(dispatch_get_main_queue(), ^{
+		self->_rebuildScheduled = NO;
+		if ([self->_bindingItem observedController]) [self observeMenus:self->_bindingItem];
+	});
 }
 
 

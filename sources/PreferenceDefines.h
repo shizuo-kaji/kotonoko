@@ -48,6 +48,12 @@
 #define kContentsZoom @"contentsZoom"
 #define kUseNetDictionaries @"useNetDictionaries"
 #define kUseSystemDictionaries @"useSystemDictionaries"
+// 自動の辞書セット: すべて・Mac・オンライン / フォルダ・本ごと / 種類ごと
+#define kAutoSetSources @"autoSetSources"
+#define kAutoSetFolders @"autoSetFolders"
+#define kAutoSetKinds @"autoSetKinds"
+// 新しく見つかった辞書をタブに出すのは, タブがこの数より少ないときだけ
+#define kDefaultQuickTabLimit 10
 #define kLemmaSearch @"lemmaSearch"
 #define kGlobalHotKey @"globalHotKey"
 #define kFullTextIndexMax @"fullTextIndexMax"

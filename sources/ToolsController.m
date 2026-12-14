@@ -19,6 +19,7 @@
 #import "FullTextIndexer.h"
 #import "WordListController.h"
 #import "PreferenceModal.h"
+#import "PreferenceWindowController.h"
 #import "PreferenceDefines.h"
 #import "LocalBook.h"
 #import "EBook.h"
@@ -147,7 +148,8 @@ static OSStatus HotKeyHandler(EventHandlerCallRef next, EventRef event, void* us
 	zoomInAlt.allowsKeyEquivalentWhenHidden = YES;
 	[view addItem:zoomInAlt];
 	[view addItem:[self itemWithTitle:NSLocalizedString(@"Zoom Out", @"zoom out") action:@selector(makeTextSmaller:) key:@"-" modifiers:NSEventModifierFlagCommand target:nil]];
-	[view addItem:[self itemWithTitle:NSLocalizedString(@"Actual Size", @"actual size") action:@selector(makeTextStandardSize:) key:@"0" modifiers:NSEventModifierFlagCommand target:nil]];
+	// ⌘0 は辞書のショートカット (⌘1〜⌘9, ⌘0) に使えるので, 標準の大きさには割り当てない
+	[view addItem:[self itemWithTitle:NSLocalizedString(@"Actual Size", @"actual size") action:@selector(makeTextStandardSize:) key:@"" modifiers:0 target:nil]];
 	[view addItem:[NSMenuItem separatorItem]];
 	[view addItem:[self itemWithTitle:NSLocalizedString(@"Speak", @"speak") action:@selector(speakContents:) key:@"s" modifiers:NSEventModifierFlagCommand | NSEventModifierFlagOption target:self]];
 	[view addItem:[self itemWithTitle:NSLocalizedString(@"Stop Speaking", @"stop speaking") action:@selector(stopSpeaking:) key:@"" modifiers:0 target:self]];
@@ -163,8 +165,9 @@ static OSStatus HotKeyHandler(EventHandlerCallRef next, EventRef event, void* us
 	[tools addItem:[self itemWithTitle:NSLocalizedString(@"Build Full-Text Index", @"build full text index") action:@selector(buildFullTextIndex:) key:@"" modifiers:0 target:self]];
 	[tools addItem:[self itemWithTitle:NSLocalizedString(@"Delete Full-Text Index", @"delete full text index") action:@selector(removeFullTextIndex:) key:@"" modifiers:0 target:self]];
 	[tools addItem:[NSMenuItem separatorItem]];
-	[tools addItem:[self itemWithTitle:NSLocalizedString(@"Use Online Dictionaries", @"use net dictionaries") action:@selector(toggleNetDictionaries:) key:@"" modifiers:0 target:self]];
-	[tools addItem:[self itemWithTitle:NSLocalizedString(@"Use macOS Dictionaries", @"use system dictionaries") action:@selector(toggleSystemDictionaries:) key:@"" modifiers:0 target:self]];
+	[tools addItem:[self itemWithTitle:NSLocalizedString(@"Choose macOS and Online Dictionaries…", @"open Mac & Web preferences") action:@selector(showExtraDictionaryPreferences:) key:@"" modifiers:0 target:self]];
+	[tools addItem:[self itemWithTitle:NSLocalizedString(@"Customize Tabs and Sets…", @"open tab preferences") action:@selector(showQuickTabPreferences:) key:@"" modifiers:0 target:self]];
+	[tools addItem:[NSMenuItem separatorItem]];
 	[tools addItem:[self itemWithTitle:NSLocalizedString(@"Also Search Base Forms", @"lemma search") action:@selector(toggleLemmaSearch:) key:@"" modifiers:0 target:self]];
 	[tools addItem:[self itemWithTitle:NSLocalizedString(@"Look Up from Any App with ⌃⌥K", @"global hot key") action:@selector(toggleGlobalHotKey:) key:@"" modifiers:0 target:self]];
 	NSMenuItem* toolsItem = [[NSMenuItem alloc] initWithTitle:tools.title action:nil keyEquivalent:@""];
@@ -185,11 +188,7 @@ static OSStatus HotKeyHandler(EventHandlerCallRef next, EventRef event, void* us
 -(BOOL) validateMenuItem:(NSMenuItem*)item
 {
 	SEL action = [item action];
-	if (action == @selector(toggleNetDictionaries:)) {
-		item.state = [[PreferenceModal prefForKey:kUseNetDictionaries] boolValue] ? NSControlStateValueOn : NSControlStateValueOff;
-	} else if (action == @selector(toggleSystemDictionaries:)) {
-		item.state = [[PreferenceModal prefForKey:kUseSystemDictionaries] boolValue] ? NSControlStateValueOn : NSControlStateValueOff;
-	} else if (action == @selector(toggleLemmaSearch:)) {
+	if (action == @selector(toggleLemmaSearch:)) {
 		item.state = [[PreferenceModal prefForKey:kLemmaSearch] boolValue] ? NSControlStateValueOn : NSControlStateValueOff;
 	} else if (action == @selector(toggleGlobalHotKey:)) {
 		item.state = [[PreferenceModal prefForKey:kGlobalHotKey] boolValue] ? NSControlStateValueOn : NSControlStateValueOff;
@@ -219,8 +218,16 @@ static OSStatus HotKeyHandler(EventHandlerCallRef next, EventRef event, void* us
 	[PreferenceModal setPref:@(!value) forKey:key];
 }
 
--(IBAction) toggleNetDictionaries:(id)sender { [self togglePref:kUseNetDictionaries]; }
--(IBAction) toggleSystemDictionaries:(id)sender { [self togglePref:kUseSystemDictionaries]; }
+-(IBAction) showExtraDictionaryPreferences:(id)sender
+{
+	[[PreferenceWindowController sharedPrefenceWindowController] showPanelWithIdentifier:kTagNetworkDictionary];
+}
+
+-(IBAction) showQuickTabPreferences:(id)sender
+{
+	[[PreferenceWindowController sharedPrefenceWindowController] showPanelWithIdentifier:kTagQuickTab];
+}
+
 -(IBAction) toggleLemmaSearch:(id)sender { [self togglePref:kLemmaSearch]; }
 -(IBAction) toggleGlobalHotKey:(id)sender
 {

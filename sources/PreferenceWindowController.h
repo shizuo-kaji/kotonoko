@@ -28,6 +28,10 @@
 	NSView*	_displayedPanel;
 	
 	NSMutableArray* _dictionaryList;
+	id _extraPane;
+	id _setPane;
+	id _quickTabPane;
+	NSMutableDictionary* _panelWidths;
 }
 
 @property (assign, nonatomic) Boolean initialized;
@@ -38,6 +42,7 @@
 - (id) init;
 - (void) windowWillClose : (NSNotification *) aNote;
 - (void) showPanel : (id) sender;
+- (void) showPanelWithIdentifier:(NSString*) identifier;
 
 
 + (PreferenceWindowController*) sharedPrefenceWindowController;

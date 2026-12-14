@@ -13,6 +13,9 @@
 	NSDictionary* _bindingItems;
 	int _pressedIndex;
 	int _selectedIndex;
+	NSArray* _contents;			// タブの binder (並び順)
+	NSButtonCell* _chooserCell;	// 辞書の一覧ボタン
+	NSButtonCell* _moreCell;	// 入りきらないタブのボタン
 }
 
 +(Class) cellClass;

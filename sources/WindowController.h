@@ -110,6 +110,7 @@
 -(NSDictionary*) headingParamator;
 
 -(DictionaryBinder*) currentDictionaryBinder;
+-(void) syncQuickTabSelection;
 -(void) setCurrentDictionaryBinder:(DictionaryBinder*) binder;
 - (void) searchWord:(NSString*)inWord max:(NSInteger)inMaxNumber;
 - (BOOL) hasSelectableElement:(NSArray*) array;

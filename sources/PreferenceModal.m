@@ -54,7 +54,7 @@ static NSDictionary *defaultValues()
             [NSNumber numberWithInt:kSwipeBehaviorSwitchPage], kSwipeBehavior,
             [NSNumber numberWithInt:10000], kContentsCharactersMax, 
 			[NSArray array], kDirectoryPath,
-			[NSArray arrayWithObject:[NSMutableDictionary dictionaryWithObjectsAndKeys:@"基本セット", @"title", [NSMutableArray array], kEBookSetList, nil]], kEBookSet,
+			[NSArray array], kEBookSet,	// 自動の辞書セットがあるので, 初めは自分のセットを作らない
 			[NSDictionary dictionary], kDictionaryTable,
 			[NSDictionary dictionary], kAppendixTable,
 			[NSDictionary dictionary], kDictionaryIdTable,
@@ -65,6 +65,9 @@ static NSDictionary *defaultValues()
             [NSNumber numberWithBool:NO], kUseSystemDictionaries,
             [NSNumber numberWithBool:YES], kLemmaSearch,
             [NSNumber numberWithBool:YES], kGlobalHotKey,
+            [NSNumber numberWithBool:YES], kAutoSetSources,
+            [NSNumber numberWithBool:YES], kAutoSetFolders,
+            [NSNumber numberWithBool:YES], kAutoSetKinds,
 			nil];
     }
     return defaults;
@@ -152,8 +155,8 @@ static NSDictionary *defaultValues()
 	NSMutableDictionary* table = [PreferenceModal prefForKey:kDictionaryTable];
 	NSMutableDictionary* param = [table valueForKey:identifier];
 	if(!param){
+		// quickTag は決めずにおく (タブに出すかどうかは DictionaryBinderManager がタブの数を見て決める)
 		param = [NSMutableDictionary dictionary];
-		[param setObject:[NSNumber numberWithBool:YES] forKey:@"quickTag"];
 		[table setValue:param forKey:identifier];
 	}
 	return param;

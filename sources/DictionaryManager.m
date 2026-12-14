@@ -17,7 +17,6 @@
 #import "DictionaryImporter.h"
 #import "ImportProgressPanel.h"
 
-static void* const kOptionalDictionariesContext = (void*)&kOptionalDictionariesContext;
 
 
 // 取り込み中の項目を数え, 中止の指示を伝える sink
@@ -87,41 +86,85 @@ DictionaryManager* sSharedDictionaryManager = NULL;
 {
 	[self createDictionaryArray];
 	[self createNetDictionaryArray];
-	[[PreferenceModal sharedPreference] addObserver:self forKeyPath:kUseNetDictionaries options:0 context:kOptionalDictionariesContext];
-	[[PreferenceModal sharedPreference] addObserver:self forKeyPath:kUseSystemDictionaries options:0 context:kOptionalDictionariesContext];
 }
 
 
--(void) observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
+//-- migrateOptionalDictionaryPreferences
+// 以前の版の「ネット辞書を使う」「macOS の辞書を使う」(全部まとめての切り替え) を辞書ごとの選択に移す
+-(void) migrateOptionalDictionaryPreferences
 {
-	if (context == kOptionalDictionariesContext) {
-		[self updateOptionalDictionaries];
-	} else {
-		[super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+	PreferenceModal* pref = [PreferenceModal sharedPreference];
+	if ([[PreferenceModal prefForKey:kUseNetDictionaries] boolValue]) {
+		for (NetDictionary* dict in _netDictionaries) [dict setSelected:YES];
+		[pref setValue:@NO forKey:kUseNetDictionaries];
 	}
-}
-
-
-//-- updateOptionalDictionaries
-// ネット辞書と macOS 内蔵辞書を設定に合わせて加える・外す
--(void) updateOptionalDictionaries
-{
-	BOOL useNet = [[PreferenceModal prefForKey:kUseNetDictionaries] boolValue];
-	for (NetDictionary* dict in _netDictionaries) {
-		if (useNet) [self addDictionary:dict]; else [self deleteDictionary:dict];
-	}
-	
-	BOOL useSystem = [[PreferenceModal prefForKey:kUseSystemDictionaries] boolValue];
-	if (useSystem && !_systemDictionaries) {
-		_systemDictionaries = [NSMutableArray array];
+	if ([[PreferenceModal prefForKey:kUseSystemDictionaries] boolValue]) {
 		for (SystemBook* book in [SystemBook activeSystemBooks]) {
+			NSString* identify = [@"macos:" stringByAppendingString:[book identifier]];
+			[[PreferenceModal dictioanryPreferenceForId:identify] setObject:@YES forKey:@"selected"];
+		}
+		[pref setValue:@NO forKey:kUseSystemDictionaries];
+	}
+}
+
+
+//-- systemDictionaries
+// ダウンロード済みの macOS の辞書 (選んでいないものも含む)
+-(NSArray*) systemDictionaries
+{
+	if (!_systemDictionaries) {
+		_systemDictionaries = [NSMutableArray array];
+		for (SystemBook* book in [SystemBook availableSystemBooks]) {
 			NSString* identify = [@"macos:" stringByAppendingString:[book identifier]];
 			LocalDictionary* item = [[LocalDictionary alloc] initWithBook:book identify:identify title:[book displayName]];
 			[_systemDictionaries addObject:item];
 		}
 	}
-	for (LocalDictionary* item in _systemDictionaries) {
-		if (useSystem) [self addDictionary:item]; else [self deleteDictionary:item];
+	return _systemDictionaries;
+}
+
+
+-(NSArray*) netDictionaries { return _netDictionaries; }
+-(NSArray*) root { return _root; }
+-(NSArray*) dictionaries { return _dictionaries; }
+
+
+//-- isOptionalDictionarySelected / setOptionalDictionary:selected:
+// macOS の辞書・ネット辞書を引く対象にするかどうか
+-(BOOL) isOptionalDictionarySelected:(id)item
+{
+	if ([item isKindOfClass:[NetDictionary class]]) return [(NetDictionary*)item selected];
+	NSString* identify = [item valueForKey:@"id"];
+	return identify && [[[PreferenceModal dictioanryPreferenceForId:identify] objectForKey:@"selected"] boolValue];
+}
+
+
+-(void) setOptionalDictionary:(id)item selected:(BOOL)selected
+{
+	if ([item isKindOfClass:[NetDictionary class]]) {
+		[(NetDictionary*)item setSelected:selected];	// 辞書の一覧への出し入れもする
+	} else {
+		NSString* identify = [item valueForKey:@"id"];
+		if (!identify) return;
+		[[PreferenceModal dictioanryPreferenceForId:identify] setObject:@(selected) forKey:@"selected"];
+		if (selected) [self addDictionary:item]; else [self deleteDictionary:item];
+	}
+	[[PreferenceModal sharedPreference] savePreferencesToDefaults];
+}
+
+
+//-- updateOptionalDictionaries
+// 選んである macOS の辞書を一覧に加える (辞書の走査が終わったところで呼ぶ)
+-(void) updateOptionalDictionaries
+{
+	[self migrateOptionalDictionaryPreferences];
+	BOOL anySelected = NO;
+	for (NSString* key in [[PreferenceModal prefForKey:kDictionaryTable] allKeys]) {
+		if ([key hasPrefix:@"macos:"] && [[[[PreferenceModal prefForKey:kDictionaryTable] objectForKey:key] objectForKey:@"selected"] boolValue]) { anySelected = YES; break; }
+	}
+	if (!anySelected) return;	// 選んでいなければ DictionaryServices に触れない
+	for (LocalDictionary* item in [self systemDictionaries]) {
+		if ([self isOptionalDictionarySelected:item]) [self addDictionary:item];
 	}
 }
 

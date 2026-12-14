@@ -56,11 +56,18 @@
 -(NSArray<NSNumber*>*) exactEntriesForWord:(NSString*)word;
 -(NSArray*) searchMethods;
 
+// 1 項目分の表示 (見出しと本文) と, 本文中のリンクの解決 (サブクラスで置き換えられる)
+-(NSAttributedString*) attributedEntry:(NSInteger)entryID paramator:(NSDictionary*)paramator;
+-(NSURL*) resolveLink:(NSURL*)url;
+
 // 見出し語の文字列 (単語帳・読み上げ用)
 -(NSString*) headwordAt:(EBLocation)location;
 
 // HTML 断片を本文の書式に合わせた文字列にする (macOS 内蔵辞書でも使う)
 +(NSAttributedString*) attributedStringFromHTML:(NSString*)html paramator:(NSDictionary*)paramator linkResolver:(NSURL* (^)(NSURL* url))resolver;
+// styleSheet は辞書が持つ CSS. 段落・字の大きさ・色などに使い, 書体は本文の設定に合わせる
++(NSAttributedString*) attributedStringFromHTML:(NSString*)html paramator:(NSDictionary*)paramator styleSheet:(NSString*)styleSheet
+								  linkResolver:(NSURL* (^)(NSURL* url))resolver;
 +(NSURL*) lookupURLForWord:(NSString*)word;
 @end
 

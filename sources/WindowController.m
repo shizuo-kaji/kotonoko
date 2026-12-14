@@ -20,6 +20,7 @@
 #import "DictionaryBinder.h"
 #import "ContentsController.h"
 #import "DictionaryBinderManager.h"
+#import "DictionaryCatalog.h"
 #import "VerboseFieldEditer.h"
 #import "DictionaryElement.h"
 
@@ -90,6 +91,10 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
 				   toObject:[DictionaryBinderManager sharedDictionaryBinderManager]
 				withKeyPath:@"quickTagFilterPredicate"
 					options:nil];
+	// 辞書やセットが作り直されたら, 今の辞書を新しい binder に付け替える
+	__weak WindowController* weakSelf = self;
+	[[NSNotificationCenter defaultCenter] addObserverForName:DictionaryBindersDidChangeNotification object:nil queue:[NSOperationQueue mainQueue]
+												  usingBlock:^(NSNotification* note) { [weakSelf syncQuickTabSelection]; }];
 	NSRect frame = [(NSView*)[self.window contentView] frame];
 	[_contentView setFrame:frame];
 	[self.window setContentView:_contentView];
@@ -389,6 +394,28 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
 }
 
 
+//-- syncQuickTabSelection
+// タブや binder が作り直されたあと, 今の辞書を指すようにする (辞書は替えない)
+-(void) syncQuickTabSelection
+{
+	DictionaryBinderManager* manager = [DictionaryBinderManager sharedDictionaryBinderManager];
+	DictionaryBinder* current = _currentDictionaryBinder;
+	if (current && ![[manager binders] containsObject:current]) {
+		// 作り直された binder: 同じ設定 id のものに乗り換える. 無くなっていれば先頭の辞書へ
+		DictionaryBinder* renewed = [current prefId] ? [manager binderForPrefId:[current prefId]] : nil;
+		if (!renewed) { [self selectBinder:[manager firstBinder]]; return; }
+		[self setCurrentDictionaryBinder:renewed];
+		[self setWindowTitle:[renewed tagName]];
+		current = renewed;
+	}
+	if (current && [[_binderController arrangedObjects] containsObject:current]) {
+		if (![[_binderController selectedObjects] containsObject:current]) [_binderController setSelectedObjects:@[current]];
+	} else if ([[_binderController selectionIndexes] count]) {
+		[_binderController setSelectionIndexes:[NSIndexSet indexSet]];
+	}
+}
+
+
 
 #pragma mark TableView (Heading)
 //-- setInputText
@@ -673,8 +700,8 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
 // Quick Tagからの辞書の変更
 -(IBAction) changeDictionary:(id)sender
 {
-	DictionaryBinder* binder = [[_binderController selectedObjects] objectAtIndex:0];
-	[self selectBinder:binder];
+	DictionaryBinder* binder = [[_binderController selectedObjects] firstObject];
+	if (binder) [self selectBinder:binder];
 }
 
 
@@ -684,7 +711,9 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
 {
 	if(binder){
 		[self setCurrentDictionaryBinder:binder];
-		[self selectQuickTab:binder];
+		// タブに無い辞書 (一覧ボタンやメニューから選んだもの) なら, タブの選択を外す
+		if ([[_binderController arrangedObjects] containsObject:binder]) [self selectQuickTab:binder];
+		else [_binderController setSelectionIndexes:[NSIndexSet indexSet]];
 		if(![self adjustSearchMethod]){
 			NSURL* url = [NSURL URLWithString:[NSString stringWithFormat:@"copyright:/%ld", (long)[binder binderId]]];
 			[_contentsController setContentURL:url appendHistory:NO refleshCache:YES];

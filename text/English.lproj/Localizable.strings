@@ -60,3 +60,8 @@ EbMissmuchFile = "This file is not local charactors file for this dictionary. Do
 "1 word" = "1 word";
 "Look Up in Kotonoko" = "Look Up in Kotonoko";
 "Show in Kotonoko" = "Show in Kotonoko";
+
+/* 2026: singular forms for the dictionary panes */
+"1 dictionary in this set" = "1 dictionary in this set";
+"1 dictionary:" = "1 dictionary:";
+"1 tab" = "1 tab";

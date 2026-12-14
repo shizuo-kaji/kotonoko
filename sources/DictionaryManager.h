@@ -59,5 +59,14 @@
 
 -(void) createNetDictionaryArray;
 -(void) updateOptionalDictionaries;
+
+// 辞書の階層 (登録したフォルダ) と, 引く対象の辞書の一覧
+-(NSArray*) root;
+-(NSArray*) dictionaries;
+// macOS の辞書 (ダウンロード済みのもの全部) とネット辞書. 選んだものだけが dictionaries に入る
+-(NSArray*) systemDictionaries;
+-(NSArray*) netDictionaries;
+-(BOOL) isOptionalDictionarySelected:(id)item;
+-(void) setOptionalDictionary:(id)item selected:(BOOL)selected;
 -(void) appendLocalDictionaryAtPath:(NSString*)path importer:(Class)importer parent:(DictionaryListItem*)parent bookmark:(NSURL*)bookmark;
 @end

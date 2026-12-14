@@ -43,6 +43,12 @@
 -(DictionaryBinder*) privBinder:(DictionaryBinder*) binder;
 -(DictionaryBinder*) binderForId:(NSUInteger) binderId;
 -(DictionaryBinder*) binderForTitle:(NSString*) title;
+-(NSArray*) binders;
+-(DictionaryBinder*) binderForPrefId:(NSString*) prefId;
+-(NSArray<DictionaryBinder*>*) quickTabBinders;
+-(void) setQuickTabOrder:(NSArray<DictionaryBinder*>*) order;
+-(void) scanAutoSets;
+-(void) rebuildBinders;
 -(DictionaryBinder*) firstBinder;
 
 -(void) recalcBinderIndex;

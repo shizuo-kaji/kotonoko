@@ -171,7 +171,25 @@ static BOOL IsNearlyBlack(NSColor* color)
 }
 
 
+//-- FadedColor
+// 本文の色を薄くした色 (辞書の CSS の「補助の文字色」用). 外観が変わっても本文の色に追従する.
+static NSColor* FadedColor(NSColor* color, CGFloat alpha)
+{
+	return [NSColor colorWithName:nil dynamicProvider:^NSColor*(NSAppearance* appearance) {
+		NSColor* resolved = [PreferenceUtilities sRGBColor:color appearance:appearance] ?: color;
+		return [resolved colorWithAlphaComponent:[resolved alphaComponent] * alpha];
+	}];
+}
+
+
 +(NSAttributedString*) attributedStringFromHTML:(NSString*)html paramator:(NSDictionary*)paramator linkResolver:(NSURL* (^)(NSURL*))resolver
+{
+	return [self attributedStringFromHTML:html paramator:paramator styleSheet:nil linkResolver:resolver];
+}
+
+
++(NSAttributedString*) attributedStringFromHTML:(NSString*)html paramator:(NSDictionary*)paramator styleSheet:(NSString*)styleSheet
+								  linkResolver:(NSURL* (^)(NSURL*))resolver
 {
 	NSDictionary* textAttributes = [paramator objectForKey:EBTextAttributes] ?: @{};
 	NSFont* baseFont = [textAttributes objectForKey:NSFontAttributeName] ?: [NSFont userFontOfSize:0];
@@ -179,18 +197,24 @@ static BOOL IsNearlyBlack(NSColor* color)
 	NSColor* linkColor = [paramator objectForKey:EBReferenceTextColor] ?: [NSColor linkColor];
 
 	// 画像などの外部資源は読まない. 文字コードは UTF-8 固定.
-	NSString* document = [NSString stringWithFormat:@"<html><head><meta charset=\"utf-8\"><style>body{font-family:'%@';font-size:12pt}</style></head><body>%@</body></html>",
-						  [baseFont familyName] ?: @"Helvetica", html ?: @""];
+	// 辞書の CSS の後に本文の書体の指定を置き, 余白はこちらで付ける.
+	NSString* family = [[baseFont familyName] ?: @"Helvetica" stringByReplacingOccurrencesOfString:@"'" withString:@""];
+	NSString* dictionaryStyle = [styleSheet length] ? [styleSheet stringByReplacingOccurrencesOfString:@"</style" withString:@"<\\/style" options:NSCaseInsensitiveSearch range:NSMakeRange(0, [styleSheet length])] : @"";
+	NSString* document = [NSString stringWithFormat:@"<html><head><meta charset=\"utf-8\"><style>%@</style><style>body{font-family:'%@';font-size:12pt%@}</style></head><body>%@</body></html>",
+						  dictionaryStyle, family, [dictionaryStyle length] ? @";margin:0;padding:0" : @"", html ?: @""];
 	NSData* data = [document dataUsingEncoding:NSUTF8StringEncoding];
-	NSMutableAttributedString* string = nil;
-	@try {
-		string = [[NSMutableAttributedString alloc] initWithHTML:data
-														 options:@{NSDocumentTypeDocumentOption: NSHTMLTextDocumentType,
-																   NSCharacterEncodingDocumentOption: @(NSUTF8StringEncoding)}
-											  documentAttributes:nil];
-	} @catch (NSException* e) {
-		string = nil;
-	}
+	__block NSMutableAttributedString* string = nil;
+	// CSS の色 (CanvasText など) は白地向けの色で受け取り, 後でダークモード用に直す
+	[[NSAppearance appearanceNamed:NSAppearanceNameAqua] performAsCurrentDrawingAppearance:^{
+		@try {
+			string = [[NSMutableAttributedString alloc] initWithHTML:data
+															 options:@{NSDocumentTypeDocumentOption: NSHTMLTextDocumentType,
+																	   NSCharacterEncodingDocumentOption: @(NSUTF8StringEncoding)}
+												  documentAttributes:nil];
+		} @catch (NSException* e) {
+			string = nil;
+		}
+	}];
 	if (!string) {
 		return [[NSAttributedString alloc] initWithString:[DictionaryIndex plainTextFromHTML:html ?: @""] attributes:textAttributes];
 	}
@@ -213,7 +237,9 @@ static BOOL IsNearlyBlack(NSColor* color)
 				[string addAttribute:NSForegroundColorAttributeName value:textColor range:range];
 			}
 		} else if (!color || IsNearlyBlack(color)) {
-			[string addAttribute:NSForegroundColorAttributeName value:textColor range:range];
+			// 黒を薄くした色 (辞書の補助の文字) は本文の色を同じだけ薄くする
+			CGFloat alpha = color ? [[color colorUsingColorSpace:[NSColorSpace sRGBColorSpace]] alphaComponent] : 1.0;
+			[string addAttribute:NSForegroundColorAttributeName value:(alpha > 0.05 && alpha < 0.8) ? FadedColor(textColor, alpha) : textColor range:range];
 		} else {
 			// 辞書が指定した色はダークモードでも読めるよう補正する
 			[string addAttribute:NSForegroundColorAttributeName

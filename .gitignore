@@ -19,3 +19,4 @@ xcuserdata
 !/eblib/eb-4.4.3/
 !/eblib/build.sh
 *.entitlements
+/build/

@@ -13,6 +13,8 @@
 	IBOutlet NSMenu* _menu;
 	unsigned int _menuitems;	
 	ACBindingItem* _bindingItem;
+	BOOL _observingCatalog;
+	BOOL _rebuildScheduled;
 }
 
 -(id) init;

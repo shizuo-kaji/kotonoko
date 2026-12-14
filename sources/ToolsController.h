@@ -28,8 +28,8 @@
 -(IBAction) stopSpeaking:(id)sender;
 -(IBAction) buildFullTextIndex:(id)sender;
 -(IBAction) removeFullTextIndex:(id)sender;
--(IBAction) toggleNetDictionaries:(id)sender;
--(IBAction) toggleSystemDictionaries:(id)sender;
+-(IBAction) showExtraDictionaryPreferences:(id)sender;
+-(IBAction) showQuickTabPreferences:(id)sender;
 -(IBAction) toggleLemmaSearch:(id)sender;
 -(IBAction) toggleGlobalHotKey:(id)sender;
 

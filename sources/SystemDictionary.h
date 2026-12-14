@@ -11,6 +11,8 @@
 @interface SystemBook : LocalBook
 // 辞書アプリで有効になっている辞書の一覧 (表示名と本のペア)
 +(NSArray<SystemBook*>*) activeSystemBooks;
+// ダウンロード済みの辞書すべて (有効なものが先)
++(NSArray<SystemBook*>*) availableSystemBooks;
 @property (readonly) NSString* identifier;
 @property (readonly) NSString* displayName;
 @end

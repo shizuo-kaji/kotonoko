@@ -9,6 +9,8 @@
 #import "ACBindingItem.h"
 #import "PreferenceModal.h"
 #import "BGButtonCell.h"
+#import "DictionaryCatalog.h"
+#import "DictionaryBinder.h"
 
 const NSString* kMatrixValueBindingIdentifier = @"value";
 const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
@@ -44,33 +46,142 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 // 後片付け
 
 
+#pragma mark Layout
+// タブの並べ方: 先頭に辞書の一覧ボタン, 続いてタブ. 入りきらなければ最後に「»」ボタンを置き,
+// 残りのタブはそのメニューに出す. 選んでいるタブは必ず見えるようにする
+enum { kChooserSlot = -1, kMoreSlot = -2 };
+static const CGFloat kChooserWidth = 34.0;
+static const CGFloat kMoreWidth = 52.0;
+static const CGFloat kMinimumTabWidth = 96.0;
+
+-(NSArray*) slots
+{
+	NSRect frame = [self bounds];
+	NSMutableArray* slots = [NSMutableArray array];
+	CGFloat height = frame.size.height + 2;
+	[slots addObject:@{@"index": @(kChooserSlot), @"rect": [NSValue valueWithRect:NSMakeRect(0, 0, kChooserWidth, height)]}];
+
+	NSInteger num = (NSInteger)[_matrixCells count];
+	if (num == 0) return slots;
+	CGFloat available = frame.size.width - kChooserWidth;
+	NSMutableArray* visible = [NSMutableArray array];
+	BOOL overflow = (available / num) < kMinimumTabWidth;
+	if (!overflow) {
+		for (NSInteger i = 0; i < num; i++) [visible addObject:@(i)];
+	} else {
+		available -= kMoreWidth;
+		NSInteger fit = MAX(1, (NSInteger)floor(available / kMinimumTabWidth));
+		for (NSInteger i = 0; i < fit && i < num; i++) [visible addObject:@(i)];
+		if (_selectedIndex >= fit && _selectedIndex < num) [visible replaceObjectAtIndex:fit - 1 withObject:@(_selectedIndex)];
+	}
+	NSInteger count = (NSInteger)[visible count];
+	CGFloat width = floor(available / count);
+	CGFloat x = kChooserWidth;
+	for (NSInteger i = 0; i < count; i++) {
+		CGFloat w = (i == count - 1) ? (kChooserWidth + available - x) : width;
+		[slots addObject:@{@"index": visible[i], @"rect": [NSValue valueWithRect:NSMakeRect(x, 0, w, height)]}];
+		x += w;
+	}
+	if (overflow) {
+		[slots addObject:@{@"index": @(kMoreSlot), @"hidden": @(num - count),
+						   @"rect": [NSValue valueWithRect:NSMakeRect(frame.size.width - kMoreWidth, 0, kMoreWidth, height)]}];
+	}
+	return slots;
+}
+
+
+-(NSArray<NSNumber*>*) hiddenIndexes
+{
+	NSMutableIndexSet* shown = [NSMutableIndexSet indexSet];
+	for (NSDictionary* slot in [self slots]) if ([slot[@"index"] integerValue] >= 0) [shown addIndex:[slot[@"index"] integerValue]];
+	NSMutableArray* hidden = [NSMutableArray array];
+	for (NSUInteger i = 0; i < [_matrixCells count]; i++) if (![shown containsIndex:i]) [hidden addObject:@(i)];
+	return hidden;
+}
+
+
+-(NSButtonCell*) auxiliaryCell:(NSInteger)kind
+{
+	NSButtonCell* cell = (kind == kChooserSlot) ? _chooserCell : _moreCell;
+	if (!cell) {
+		cell = [[BGButtonCell alloc] initTextCell:@""];
+		[cell setBezeled:NO];
+		[cell setBezelStyle:NSBezelStyleSmallSquare];
+		[cell setButtonType:NSButtonTypeMomentaryPushIn];
+		[cell setLineBreakMode:NSLineBreakByClipping];
+		if (kind == kChooserSlot) {
+			NSImage* image = [NSImage imageWithSystemSymbolName:@"books.vertical" accessibilityDescription:NSLocalizedString(@"All Dictionaries", @"automatic set: all")];
+			[cell setImage:image];
+			[cell setImagePosition:NSImageOnly];
+			_chooserCell = cell;
+		} else {
+			[cell setImagePosition:NSNoImage];
+			_moreCell = cell;
+		}
+	}
+	return cell;
+}
+
+
 #pragma mark User Interface
 //-- drawRect
 // cellの表示
 -(void) drawRect:(NSRect)rect {
-	NSRect frame = [self frame];
-	
-	NSUInteger num = [_matrixCells count];
-	if(num > 0){
-		int width = frame.size.width / num;
-	
-		NSRect cellSize;
-		cellSize.size.height = (frame.size.height + 2);
-		cellSize.size.width = frame.size.width - (width * (num - 1));
-		cellSize.origin = NSMakePoint(frame.size.width - cellSize.size.width, 0.0);
-		
-		NSEnumerator* e = [_matrixCells reverseObjectEnumerator];
-		id it;
-		while(it = [e nextObject]){
-			[it setHighlighted:([it tag] == _pressedIndex)];
-			[it setState:([it tag] == _selectedIndex ? NSControlStateValueOn : NSControlStateValueOff)];
-			[it drawWithFrame:cellSize inView:self];
-			cellSize.size.width = width;
-			cellSize.origin.x -= width;
+	NSArray* slots = [self slots];
+	[[NSColor windowBackgroundColor] set];
+	NSRectFill(rect);
+	for (NSDictionary* slot in slots) {
+		NSInteger index = [slot[@"index"] integerValue];
+		NSRect frame = [slot[@"rect"] rectValue];
+		NSButtonCell* cell;
+		if (index >= 0) {
+			cell = [_matrixCells objectAtIndex:index];
+			[cell setState:(index == _selectedIndex ? NSControlStateValueOn : NSControlStateValueOff)];
+		} else {
+			cell = [self auxiliaryCell:index];
+			if (index == kMoreSlot) {
+				[cell setFont:[[_matrixCells firstObject] font] ?: [NSFont systemFontOfSize:12]];
+				[cell setTitle:[NSString stringWithFormat:@"» %@", slot[@"hidden"]]];
+			}
+			[cell setState:NSControlStateValueOff];
 		}
-	}else{
-		[[NSColor windowBackgroundColor] set];
-		NSRectFill(rect);
+		[cell setHighlighted:(index == _pressedIndex)];
+		[cell drawWithFrame:frame inView:self];
+		if (index == kChooserSlot) [self drawChooserIconInRect:frame];
+	}
+}
+
+
+//-- drawChooserIconInRect
+// 辞書の一覧ボタンの絵 (本棚の記号を文字色で描く)
+-(void) drawChooserIconInRect:(NSRect)frame
+{
+	NSImageSymbolConfiguration* config = [NSImageSymbolConfiguration configurationWithPointSize:13 weight:NSFontWeightRegular];
+	NSImage* symbol = [[NSImage imageWithSystemSymbolName:@"books.vertical" accessibilityDescription:nil] imageWithSymbolConfiguration:config];
+	if (!symbol) return;
+	NSSize size = [symbol size];
+	NSImage* tinted = [NSImage imageWithSize:size flipped:NO drawingHandler:^BOOL(NSRect rect) {
+		[symbol drawInRect:rect];
+		[[NSColor secondaryLabelColor] set];
+		NSRectFillUsingOperation(rect, NSCompositingOperationSourceAtop);
+		return YES;
+	}];
+	NSRect target = NSMakeRect(NSMidX(frame) - size.width / 2, NSMidY(frame) - size.height / 2 - 1, size.width, size.height);
+	[tinted drawInRect:NSIntegralRect(target) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0 respectFlipped:YES hints:nil];
+}
+
+
+-(void) resetCursorRects
+{
+	[super resetCursorRects];
+	[self removeAllToolTips];
+	for (NSDictionary* slot in [self slots]) {
+		NSInteger index = [slot[@"index"] integerValue];
+		NSString* tip = nil;
+		if (index == kChooserSlot) tip = NSLocalizedString(@"Choose from all dictionaries and dictionary sets", @"tooltip of the dictionary chooser");
+		else if (index == kMoreSlot) tip = NSLocalizedString(@"Tabs that do not fit", @"tooltip of the overflow button");
+		else tip = [[_matrixCells objectAtIndex:index] title];
+		if ([tip length]) [self addToolTipRect:[slot[@"rect"] rectValue] owner:tip userData:NULL];
 	}
 }
 
@@ -101,13 +212,80 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 
 #pragma mark Mouse Event
 
+//-- popUpMenuForSlot:
+// 辞書の一覧, または入りきらないタブのメニューを出す
+-(void) popUpMenuForSlot:(NSDictionary*)slot
+{
+	NSInteger index = [slot[@"index"] integerValue];
+	NSRect frame = [slot[@"rect"] rectValue];
+	NSMenu* menu = [self menuForSlot:index];
+	_pressedIndex = (int)index;
+	[self setNeedsDisplay:YES];
+	[menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMinX(frame), NSMinY(frame) - 2) inView:self];
+	_pressedIndex = -1;
+	[self setNeedsDisplay:YES];
+}
+
+
+//-- menuForSlot:
+// 左端のボタン (kChooserSlot) か右端の「»」(kMoreSlot) のメニューを作る
+-(NSMenu*) menuForSlot:(NSInteger)index
+{
+	NSMenu* menu = [[NSMenu alloc] initWithTitle:@""];
+	id current = nil;
+	id controller = [self target];	// WindowController (窓の windowController は設定されていない)
+	if ([controller respondsToSelector:@selector(currentDictionaryBinder)]) current = [controller performSelector:@selector(currentDictionaryBinder)];
+	if (index == kMoreSlot) {
+		for (NSNumber* hidden in [self hiddenIndexes]) {
+			id binder = [_contents objectAtIndex:[hidden integerValue]];
+			NSMenuItem* item = [[NSMenuItem alloc] initWithTitle:[binder tagName] ?: @"" action:@selector(handleMenuSelection:) keyEquivalent:@""];
+			[item setTag:[binder binderId]];
+			[menu addItem:item];
+		}
+	} else {
+		DictionaryCatalog* catalog = [DictionaryCatalog sharedCatalog];
+		[catalog addBinderTree:[catalog binderTree] toMenu:menu action:@selector(handleMenuSelection:)];
+		[self markMenu:menu containing:[current binderId]];
+		[menu addItem:[NSMenuItem separatorItem]];
+		NSMenuItem* customize = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Customize Tabs and Sets…", @"open tab preferences")
+														   action:@selector(showQuickTabPreferences:) keyEquivalent:@""];
+		[customize setTarget:[NSClassFromString(@"ToolsController") performSelector:@selector(sharedController)]];
+		[menu addItem:customize];
+	}
+	return menu;
+}
+
+
+//-- markMenu:containing:
+// 選んでいる辞書を含む下位メニューに印を付ける
+-(BOOL) markMenu:(NSMenu*)menu containing:(NSInteger)binderId
+{
+	BOOL found = NO;
+	for (NSMenuItem* item in [menu itemArray]) {
+		if ([item hasSubmenu]) {
+			BOOL inside = [self markMenu:[item submenu] containing:binderId];
+			[item setState:(inside ? NSControlStateValueMixed : NSControlStateValueOff)];
+			found = found || inside;
+		} else if ([item tag] == binderId && binderId != 0) {
+			[item setState:NSControlStateValueOn];
+			found = YES;
+		}
+	}
+	return found;
+}
+
+
 //-- mouseDown
 // マウスが押された時の処理
 -(void) mouseDown:(NSEvent *) event
 {
 	NSPoint point = [self convertPoint:[event locationInWindow] fromView:nil];
-	_pressedIndex = [self cellIndexAtPoint:point];
-	//[[self cellAtIndex:_pressedIndex] setHighlighted:YES];
+	NSDictionary* slot = [self slotAtPoint:point];
+	if (slot && [slot[@"index"] integerValue] < 0) {
+		[self popUpMenuForSlot:slot];
+		return;
+	}
+	_pressedIndex = slot ? [slot[@"index"] intValue] : -1;
 	[self setNeedsDisplay:YES];
 }
 
@@ -118,7 +296,7 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 {
 	NSPoint point = [self convertPoint:[event locationInWindow] fromView:nil];
 	int index = [self cellIndexAtPoint:point];
-	if(index == _pressedIndex){
+	if(index >= 0 && index == _pressedIndex){
 		[self setSelectedIndex:_pressedIndex];
 	}
 	_pressedIndex = -1;
@@ -126,24 +304,24 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 }
 
 
+-(NSDictionary*) slotAtPoint:(NSPoint)point
+{
+	if (point.y < 0 || point.y > [self bounds].size.height) return nil;
+	for (NSDictionary* slot in [self slots]) {
+		NSRect frame = [slot[@"rect"] rectValue];
+		if (point.x >= NSMinX(frame) && point.x < NSMaxX(frame)) return slot;
+	}
+	return nil;
+}
+
+
 //-- cellIndexAtPoint
-// 座標とcell indexの対応づけを行う
+// 座標とcell indexの対応づけを行う (一覧ボタンと「»」は -1)
 -(int) cellIndexAtPoint:(NSPoint) point
 {
-	NSRect frame = [self frame];
-	
-	if (point.y < 0 || point.y > frame.size.height) {
-		return -1;
-	}
-	
-	NSUInteger num = [_matrixCells count];
-	if(num > 0){
-		int width = frame.size.width / num;
-		int offset = frame.size.width - (width * num);
-		int index = (point.x - offset) / width;
-		return index > 0 ? index : 0;
-	}
-	return -1;
+	NSDictionary* slot = [self slotAtPoint:point];
+	NSInteger index = slot ? [slot[@"index"] integerValue] : -1;
+	return index >= 0 ? (int)index : -1;
 }
 
 
@@ -297,11 +475,12 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 	id value = [[item observedController] valueForKeyPath:[item observedKeyPath]];
 	if(value && [value isKindOfClass:[item valueClass]]){
 		[self setContentsArray:value];
-		//[self sendActionOn:NSLeftMouseDownMask];
-		if([_matrixCells count] > 0 && _selectedIndex > 0){
-			[self performClick:nil];
+		// タブが増減・並べ替えされても辞書は替えず, 今の辞書のタブを選び直してもらう
+		// (以前は同じ位置のタブを押したことにしていたので, 並べ替えると別の辞書に替わっていた)
+		id target = [self target];
+		if ([target respondsToSelector:@selector(syncQuickTabSelection)]) {
+			dispatch_async(dispatch_get_main_queue(), ^{ [target performSelector:@selector(syncQuickTabSelection)]; });
 		}
-		//[[self target] performSelector:[self action] withObject:self];
 	}else{
 		[_matrixCells removeAllObjects];
 		[self setNeedsDisplay:YES];
@@ -322,6 +501,7 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 			_selectedIndex = -1;
 		}
 	}
+	[[self window] invalidateCursorRectsForView:self];
 	[self setNeedsDisplay:YES];
 }
 
@@ -340,6 +520,8 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 	while([array count] < [_matrixCells count]){
 		[_matrixCells removeLastObject];
 	}
+	_contents = [array copy];
+	[[self window] invalidateCursorRectsForView:self];
 	[self setNeedsDisplay:YES];
 }
 

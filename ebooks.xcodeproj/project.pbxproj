@@ -171,6 +171,8 @@
 		894BD0212A377D11FB35F2F8 /* KotonokoIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED1E9B7D6B3E38331BA9E5A6 /* KotonokoIntents.swift */; };
 		0C4946DD40BE83CBA62D4B91 /* MDictImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = 90D6BC667B3192196F526DDF /* MDictImporter.m */; };
 		B8F75F5603388B0E4EDCDCEA /* PDICImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = 27193EFBE25C08625F21FF10 /* PDICImporter.m */; };
+		2975C32890A723755046EAE5 /* DictionaryCatalog.m in Sources */ = {isa = PBXBuildFile; fileRef = 3F7CD1AAD0495F2C7A98FB3C /* DictionaryCatalog.m */; };
+		F23B3AC04FFFAB26CB5C89EE /* DictionaryPreferencePanes.m in Sources */ = {isa = PBXBuildFile; fileRef = 8779037BA37676BA330A988B /* DictionaryPreferencePanes.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -441,6 +443,10 @@
 		90D6BC667B3192196F526DDF /* MDictImporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = MDictImporter.m; path = sources/MDictImporter.m; sourceTree = SOURCE_ROOT; };
 		F575DF99DB216BD0E560E91B /* PDICImporter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = PDICImporter.h; path = sources/PDICImporter.h; sourceTree = SOURCE_ROOT; };
 		27193EFBE25C08625F21FF10 /* PDICImporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = PDICImporter.m; path = sources/PDICImporter.m; sourceTree = SOURCE_ROOT; };
+		F0526CCA81699CAC94599977 /* DictionaryCatalog.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = DictionaryCatalog.h; path = sources/DictionaryCatalog.h; sourceTree = SOURCE_ROOT; };
+		3F7CD1AAD0495F2C7A98FB3C /* DictionaryCatalog.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DictionaryCatalog.m; path = sources/DictionaryCatalog.m; sourceTree = SOURCE_ROOT; };
+		F0FC7DC32F569B6F3E19037A /* DictionaryPreferencePanes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = DictionaryPreferencePanes.h; path = sources/DictionaryPreferencePanes.h; sourceTree = SOURCE_ROOT; };
+		8779037BA37676BA330A988B /* DictionaryPreferencePanes.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DictionaryPreferencePanes.m; path = sources/DictionaryPreferencePanes.m; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -884,6 +890,10 @@
 		0DC8FB3D165E358F00307AB2 /* Dictionary */ = {
 			isa = PBXGroup;
 			children = (
+				8779037BA37676BA330A988B /* DictionaryPreferencePanes.m */,
+				F0FC7DC32F569B6F3E19037A /* DictionaryPreferencePanes.h */,
+				3F7CD1AAD0495F2C7A98FB3C /* DictionaryCatalog.m */,
+				F0526CCA81699CAC94599977 /* DictionaryCatalog.h */,
 				27193EFBE25C08625F21FF10 /* PDICImporter.m */,
 				F575DF99DB216BD0E560E91B /* PDICImporter.h */,
 				90D6BC667B3192196F526DDF /* MDictImporter.m */,
@@ -1136,6 +1146,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F23B3AC04FFFAB26CB5C89EE /* DictionaryPreferencePanes.m in Sources */,
+				2975C32890A723755046EAE5 /* DictionaryCatalog.m in Sources */,
 				B8F75F5603388B0E4EDCDCEA /* PDICImporter.m in Sources */,
 				0C4946DD40BE83CBA62D4B91 /* MDictImporter.m in Sources */,
 				894BD0212A377D11FB35F2F8 /* KotonokoIntents.swift in Sources */,
