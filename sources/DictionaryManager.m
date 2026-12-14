@@ -11,6 +11,33 @@
 #import "EBook.h"
 
 #import "NetDictionary.h"
+#import "LocalBook.h"
+#import "SystemDictionary.h"
+#import "DictionaryIndex.h"
+#import "DictionaryImporter.h"
+#import "ImportProgressPanel.h"
+
+static void* const kOptionalDictionariesContext = (void*)&kOptionalDictionariesContext;
+
+
+// 取り込み中の項目を数え, 中止の指示を伝える sink
+@interface CancellableSink : NSObject <DictionaryEntrySink>
+@property (strong) DictionaryIndex* target;
+@property (strong) NSUUID* task;
+@property (assign) NSUInteger count;
+@end
+
+@implementation CancellableSink
+-(BOOL) addEntryWithHeadword:(NSString*)headword reading:(NSString*)reading body:(NSString*)body bodyType:(DictionaryBodyType)bodyType
+{
+	if ((++_count & 1023) == 0 && [[ImportProgressPanel sharedPanel] isTaskCancelled:_task]) return NO;
+	return [_target addEntryWithHeadword:headword reading:reading body:body bodyType:bodyType];
+}
+-(void) setDictionaryDescription:(NSString*)description
+{
+	[_target setDictionaryDescription:description];
+}
+@end
 
 
 DictionaryManager* sSharedDictionaryManager = NULL;
@@ -60,6 +87,42 @@ DictionaryManager* sSharedDictionaryManager = NULL;
 {
 	[self createDictionaryArray];
 	[self createNetDictionaryArray];
+	[[PreferenceModal sharedPreference] addObserver:self forKeyPath:kUseNetDictionaries options:0 context:kOptionalDictionariesContext];
+	[[PreferenceModal sharedPreference] addObserver:self forKeyPath:kUseSystemDictionaries options:0 context:kOptionalDictionariesContext];
+}
+
+
+-(void) observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context
+{
+	if (context == kOptionalDictionariesContext) {
+		[self updateOptionalDictionaries];
+	} else {
+		[super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+	}
+}
+
+
+//-- updateOptionalDictionaries
+// ネット辞書と macOS 内蔵辞書を設定に合わせて加える・外す
+-(void) updateOptionalDictionaries
+{
+	BOOL useNet = [[PreferenceModal prefForKey:kUseNetDictionaries] boolValue];
+	for (NetDictionary* dict in _netDictionaries) {
+		if (useNet) [self addDictionary:dict]; else [self deleteDictionary:dict];
+	}
+	
+	BOOL useSystem = [[PreferenceModal prefForKey:kUseSystemDictionaries] boolValue];
+	if (useSystem && !_systemDictionaries) {
+		_systemDictionaries = [NSMutableArray array];
+		for (SystemBook* book in [SystemBook activeSystemBooks]) {
+			NSString* identify = [@"macos:" stringByAppendingString:[book identifier]];
+			LocalDictionary* item = [[LocalDictionary alloc] initWithBook:book identify:identify title:[book displayName]];
+			[_systemDictionaries addObject:item];
+		}
+	}
+	for (LocalDictionary* item in _systemDictionaries) {
+		if (useSystem) [self addDictionary:item]; else [self deleteDictionary:item];
+	}
 }
 
 
@@ -211,6 +274,7 @@ DictionaryManager* sSharedDictionaryManager = NULL;
 														 repeats:NO];		
 	}else{
 		_progressTimer = nil;
+		[self updateOptionalDictionaries];
         [[NSNotificationCenter defaultCenter]
 			postNotificationName:kDidInitializeDictionaryManager object:self userInfo:
                 [NSDictionary dictionaryWithObject:[NSNumber numberWithBool:[self readableAll]] forKey:kAllDictionariesIsLoaded]];
@@ -246,7 +310,8 @@ DictionaryManager* sSharedDictionaryManager = NULL;
     if (bookmark) [bookmark startAccessingSecurityScopedResource];
 	DictionaryListItem* item = [DictionaryListItem dictionaryListItemWithPath:path];
 	[self expandDirectory:item recursion:YES bookmark:bookmark];
-	if ([[item children] count] > 0 || [[item valueForKey:@"type"] isEqualToString:@"book"]) {
+	// 登録したフォルダは, 辞書が (まだ) 無くても一覧に出す (取り込みが終わると中身が加わる. 一覧から外すこともできる)
+	if ([[item children] count] > 0 || [[item valueForKey:@"type"] isEqualToString:@"book"] || [item valueForKey:@"path"]) {
 		NSIndexSet *indexset = [NSIndexSet indexSetWithIndex:[_root count]];
 		[self willChange:NSKeyValueChangeInsertion valuesAtIndexes:indexset forKey:@"root"];
 		[_root addObject:item];
@@ -303,7 +368,7 @@ DictionaryManager* sSharedDictionaryManager = NULL;
 			NSString* ext = [[fileName pathExtension] lowercaseString];
 			if ([ext isEqualToString:@"app"] || [ext isEqualToString:@"framework"] || 
 			    [ext isEqualToString:@"xcodeproj"] || [ext isEqualToString:@"photoslibrary"] ||
-			    [ext isEqualToString:@"dmg"] || [ext isEqualToString:@"zip"] || [ext isEqualToString:@"tar"] ||
+			    [ext isEqualToString:@"dmg"] || [ext isEqualToString:@"tar"] ||
 			    [ext isEqualToString:@"gz"] || [ext isEqualToString:@"pkg"] || [ext isEqualToString:@"iso"]) {
 				continue;
 			}
@@ -312,6 +377,17 @@ DictionaryManager* sSharedDictionaryManager = NULL;
 			
 			NSDictionary* attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:new_path error:nil];
 			if ([[attrs fileType] isEqualToString:NSFileTypeSymbolicLink]) continue;
+			
+			// EPWING 以外の辞書ファイル (StarDict, MDict, PDIC, 英辞郎, Yomitan)
+			if ([[attrs fileType] isEqualToString:NSFileTypeRegular]) {
+				static NSSet* candidates = nil;
+				if (!candidates) candidates = [NSSet setWithArray:@[@"ifo", @"mdx", @"dic", @"txt", @"zip"]];
+				if ([candidates containsObject:ext]) {
+					Class importer = [DictionaryImporter importerClassForPath:new_path];
+					if (importer) [self appendLocalDictionaryAtPath:new_path importer:importer parent:parent bookmark:bookmark];
+				}
+				continue;
+			}
 			
 			BOOL isDirectory = NO;
 			if([[NSFileManager defaultManager] fileExistsAtPath:new_path isDirectory:&isDirectory] && isDirectory){
@@ -365,6 +441,61 @@ DictionaryManager* sSharedDictionaryManager = NULL;
 	if([indeces count] > 0){
 		[self deleteDictionaryAtIndex:indeces];
 	}
+}
+
+
+#pragma mark Local Dictionaries
+//-- appendLocalDictionaryAtPath:importer:parent:bookmark:
+// EPWING 以外の辞書を加える. 索引が古ければ裏で作り直してから加える.
+-(void) appendLocalDictionaryAtPath:(NSString*)path importer:(Class)importer parent:(DictionaryListItem*)parent bookmark:(NSURL*)bookmark
+{
+	NSString* importerName = NSStringFromClass(importer);
+	NSString* indexPath = [DictionaryIndex indexPathForSource:path];
+	DictionaryIndex* index = [DictionaryIndex openIndexAtPath:indexPath];
+	if (index && [index isUpToDateForSource:path importerName:importerName]) {
+		[self addLocalDictionaryWithIndex:index path:path importer:importer parent:parent];
+		return;
+	}
+	[index close];
+	
+	static dispatch_queue_t queue = NULL;
+	if (!queue) queue = dispatch_queue_create("jp.afternooncafe.kotonoko.import", DISPATCH_QUEUE_SERIAL);
+	NSString* title = [importer titleForPath:path];
+	NSUUID* task = [[ImportProgressPanel sharedPanel] beginTaskWithTitle:title];
+	[bookmark startAccessingSecurityScopedResource];
+	dispatch_async(queue, ^{
+		NSError* error = nil;
+		DictionaryIndex* built = [DictionaryIndex buildIndexAtPath:indexPath source:path importerName:importerName title:title
+			build:^BOOL(DictionaryIndex* sink, NSError** e) {
+				CancellableSink* proxy = [[CancellableSink alloc] init];
+				proxy.target = sink;
+				proxy.task = task;
+				return [[[importer alloc] init] importPath:path intoSink:proxy progress:^(double fraction) {
+					[[ImportProgressPanel sharedPanel] updateTask:task fraction:fraction];
+				} error:e];
+			} error:&error];
+		[bookmark stopAccessingSecurityScopedResource];
+		dispatch_async(dispatch_get_main_queue(), ^{
+			[[ImportProgressPanel sharedPanel] endTask:task];
+			if (built) {
+				[self willChangeValueForKey:@"root"];
+				[self addLocalDictionaryWithIndex:built path:path importer:importer parent:parent];
+				[self didChangeValueForKey:@"root"];
+			} else if (error) {
+				NSLog(@"[import] %@: %@", path, [error localizedDescription]);
+			}
+		});
+	});
+}
+
+
+-(void) addLocalDictionaryWithIndex:(DictionaryIndex*)index path:(NSString*)path importer:(Class)importer parent:(DictionaryListItem*)parent
+{
+	LocalBook* book = [[LocalBook alloc] initWithIndex:index sourcePath:path formatName:[importer formatName]];
+	NSString* identify = [self uniqueDictionaryIdFromPath:[path stringByDeletingLastPathComponent] directory:[path lastPathComponent]];
+	LocalDictionary* item = [[LocalDictionary alloc] initWithBook:book identify:identify title:[index title] ?: [importer titleForPath:path]];
+	[parent addChild:item];
+	[self addDictionary:item];
 }
 
 

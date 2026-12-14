@@ -5,6 +5,7 @@
 //
 
 #import "FontCell.h"
+#import "PreferenceUtilities.h"
 #import "FontTableElement.h"
 
 @implementation FontCell
@@ -13,8 +14,8 @@
 // 背景を描く
 -(void) drawBezelWithFrame:(NSRect)frame inView:(NSView*)view
 {
-	if([self state] == NSOffState){
-		[[NSColor whiteColor] set];
+	if([self state] == NSControlStateValueOff){
+		[[NSColor textBackgroundColor] set];
 	}else{
 		[[NSColor selectedTextBackgroundColor] set];
 	}
@@ -37,8 +38,10 @@
                                   innerRect.origin.y + 4.0 , //+ imageSize.height,
                                   imageSize.width,
                                   imageSize.height);
-    [image drawInRect:imageRect fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1.0 respectFlipped:YES hints:nil];
-    //[image compositeToPoint:imageOrigin operation:NSCompositeSourceOver];
+    // 外字画像は黒で作られるので, 外観に合わせた文字色で塗ってから描く
+    image = [PreferenceUtilities image:image tintedWithColor:[NSColor textColor]];
+    [image drawInRect:imageRect fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1.0 respectFlipped:YES hints:nil];
+    //[image compositeToPoint:imageOrigin operation:NSCompositingOperationSourceOver];
 	
 	NSFont* font = [self font];
 	CGFloat fontHeight = [font ascender] - [font descender] + 3.0;
@@ -47,7 +50,7 @@
 	NSMutableParagraphStyle *parapraphStyle = [[NSMutableParagraphStyle alloc] init];
 	[parapraphStyle setAlignment:[self alignment]];
 	[parapraphStyle setLineBreakMode:[self lineBreakMode]];
-	NSColor* fontColor = [[self representedObject] useAlternativeString] ? [NSColor blackColor] : [NSColor grayColor];
+	NSColor* fontColor = [[self representedObject] useAlternativeString] ? [NSColor labelColor] : [NSColor secondaryLabelColor];
 	NSDictionary* stringAttributes = [NSDictionary dictionaryWithObjectsAndKeys:
 									  [self font], NSFontAttributeName,
 									  fontColor, NSForegroundColorAttributeName,

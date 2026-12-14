@@ -152,7 +152,7 @@
 		}
 		[mTableView reloadData];
 		// 複数選択可能にするならここもなんとかしないとね
-		[mTableView selectRow:(insertIndex-1) byExtendingSelection:NO];
+		[mTableView selectRowIndexes:[NSIndexSet indexSetWithIndex:(insertIndex-1)] byExtendingSelection:NO];
     }
     return TRUE;
 }

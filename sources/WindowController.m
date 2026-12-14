@@ -4,6 +4,9 @@
 //	Copyright 2001 - 2014 Atsushi Tagami. All rights reserved.
 //
 
+#import "Lemmatizer.h"
+#import "DictionaryElement.h"
+#import "FullTextIndexer.h"
 #import "EBook.h" // for EB...Attributes
 #import "ELDefines.h"
 #import "PreferenceModal.h"
@@ -448,7 +451,7 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
     NSColor* tagColor = [PreferenceModal colorForKey:kDictionaryNameColor];
     NSMutableParagraphStyle *paragraph = [[NSMutableParagraphStyle alloc] init];
     [paragraph setLineBreakMode:NSLineBreakByTruncatingTail];
-    [paragraph setAlignment:NSCenterTextAlignment];
+    [paragraph setAlignment:NSTextAlignmentCenter];
 	NSDictionary* tagAttributes;
     /*if([tagFont pointSize] > 10.0f){
         NSShadow* tagShadow = [[[NSShadow alloc] init] autorelease];
@@ -525,7 +528,29 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
 // 印刷を行う
 - (void) print
 {
-    NSPrintOperation *printOperation = [NSPrintOperation printOperationWithView:[_contentsController textView]];
+    // ダークモードでも紙には白地に黒字で印刷されるよう, ライトの外観を持つ複製を印刷する
+    NSTextView* source = [_contentsController textView];
+    NSRect frame = [source frame];
+    if([source layoutOrientation] == NSTextLayoutOrientationHorizontal){
+        // 横書きは用紙の印字幅で折り返す (画面の幅のままだと右端が切れる)
+        NSPrintInfo* info = [NSPrintInfo sharedPrintInfo];
+        CGFloat width = [info paperSize].width - [info leftMargin] - [info rightMargin];
+        if(width > 0) frame.size.width = width;
+    }
+    NSTextView* printView = [[NSTextView alloc] initWithFrame:frame];
+    [printView setAppearance:[NSAppearance appearanceNamed:NSAppearanceNameAqua]];
+    [printView setLayoutOrientation:[source layoutOrientation]];
+    [printView setVerticallyResizable:[source isVerticallyResizable]];
+    [printView setHorizontallyResizable:[source isHorizontallyResizable]];
+    [[printView textContainer] setWidthTracksTextView:[[source textContainer] widthTracksTextView]];
+    [[printView textContainer] setHeightTracksTextView:[[source textContainer] heightTracksTextView]];
+    [printView setTextContainerInset:[source textContainerInset]];
+    [printView setLinkTextAttributes:[source linkTextAttributes]];
+    [printView setBackgroundColor:[NSColor textBackgroundColor]];
+    [[printView textStorage] setAttributedString:[source textStorage]];
+    [printView sizeToFit];
+    
+    NSPrintOperation *printOperation = [NSPrintOperation printOperationWithView:printView];
     [printOperation runOperationModalForWindow : self.window
 									  delegate : nil
 								didRunSelector : NULL
@@ -714,6 +739,25 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
 }
 
 
+-(ContentsController*) contentsController
+{
+	return _contentsController;
+}
+
+
+-(NSTableView*) headingTable
+{
+	return _headingTable;
+}
+
+
+#pragma mark Zoom
+// 表示メニューの拡大・縮小 (本文の表示に渡す)
+-(IBAction) makeTextLarger:(id) sender { [_contentsController makeTextLarger:sender]; }
+-(IBAction) makeTextSmaller:(id) sender { [_contentsController makeTextSmaller:sender]; }
+-(IBAction) makeTextStandardSize:(id) sender { [_contentsController makeTextStandardSize:sender]; }
+
+
 //-- moveFocusToContentsSearch
 // focusを本文検索に渡す
 -(IBAction) find:(id) sender
@@ -778,9 +822,9 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
 	}else if([menuItem action] == @selector(handleMenuSelection:)){
 		DictionaryBinder* currentDictionaryBinder = [self currentDictionaryBinder];
 		if(currentDictionaryBinder && [menuItem tag] == [currentDictionaryBinder binderId]){
-			[menuItem setState:NSOnState];
+			[menuItem setState:NSControlStateValueOn];
 		}else{
-			[menuItem setState:NSOffState];
+			[menuItem setState:NSControlStateValueOff];
 		}
 	}
 	return YES;
@@ -805,7 +849,42 @@ void* kHeadingFontBindingsIdentifier = (void*) @"headingFont";
 	ESearchMethod method = [self searchMethod];
 	NSArray* array = [_currentDictionaryBinder search:inWord method:method max:max paramator:[self headingParamator]];
 	
+	// 見つからなければ, 活用形とみなして原形でも引く (designed → design, 食べた → 食べる)
+	if (method == kSearchMethodWord && [[PreferenceModal prefForKey:kLemmaSearch] boolValue] && ![self hasSelectableElement:array]) {
+		NSArray* lemmaResults = [self searchBaseFormsOfWord:inWord method:method max:max];
+		if (lemmaResults) array = lemmaResults;
+	}
+	
 	[self setResultsArray:array];
+}
+
+
+-(BOOL) hasSelectableElement:(NSArray*) array
+{
+	for (DictionaryElement* element in array) {
+		if ([element canSelect]) return YES;
+	}
+	return NO;
+}
+
+
+//-- searchBaseFormsOfWord:method:max:
+// 原形の候補を順に引き, 最初に見つかった候補の結果を返す (無ければ nil)
+-(NSArray*) searchBaseFormsOfWord:(NSString*) word method:(ESearchMethod) method max:(NSInteger) max
+{
+	NSDictionary* paramator = [self headingParamator];
+	NSInteger tried = 0;
+	for (NSString* candidate in [Lemmatizer baseFormsForWord:word]) {
+		if (++tried > 8) break;
+		NSArray* results = [_currentDictionaryBinder search:candidate method:method max:max paramator:paramator];
+		if (![self hasSelectableElement:results]) continue;
+		NSString* note = [NSString stringWithFormat:@"%@ → %@", word, candidate];
+		NSAttributedString* heading = [[NSAttributedString alloc] initWithString:note attributes:[paramator objectForKey:EBTagAttributes]];
+		NSMutableArray* array = [NSMutableArray arrayWithObject:[DictionaryElement elementWithHeading:heading anchor:EBMakeLocation(0, -1, 0)]];
+		[array addObjectsFromArray:results];
+		return array;
+	}
+	return nil;
 }
 
 

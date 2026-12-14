@@ -362,15 +362,17 @@ EB_Error_Code hook_narrow_font_tags(EB_Book*				book,
 	if(![container hasParamator] || [ebook useAlternativeWithCode:argv[0] kind:kFontTypeNarrow]){
 		[container appendString:[ebook stringWithCode:argv[0] kind:kFontTypeNarrow]];
 	}else{
+		// 外字は黒で作り, 描画時に現在の文字色 (ダークモードでは補正後の色) で塗る
 		NSColor* color = [container currentTextColor];
-		NSImage* bitmap = [ebook fontImageWithCode:argv[0]  kind:kFontTypeNarrow size:kFontImageSizeSmall color:color];
+		NSImage* bitmap = [ebook fontImageWithCode:argv[0]  kind:kFontTypeNarrow size:kFontImageSizeSmall color:nil];
 		if(bitmap != nil){
 			int height = [[container paramatorForkey:EBFontImageHeight] intValue];
 			NSSize size = [bitmap size];
 			NSInteger width = round(height * size.width / size.height);
 			[bitmap setSize:NSMakeSize(width,height)];
 			
-			[container appendImage:bitmap];
+			NSString* alternative = [ebook stringWithCode:argv[0] kind:kFontTypeNarrow];
+			[container appendImage:bitmap tintColor:color alternative:([alternative isEqualToString:@"?"] ? @"〓" : alternative)];
 		}else{
 			[container appendString:@"?"];
 		}
@@ -414,15 +416,17 @@ EB_Error_Code hook_wide_font_tags(EB_Book*				book,
 	if(![container hasParamator] || [ebook useAlternativeWithCode:argv[0] kind:kFontTypeWide]){
 		[container appendString:[ebook stringWithCode:argv[0] kind:kFontTypeWide]];
 	}else{
+		// 外字は黒で作り, 描画時に現在の文字色 (ダークモードでは補正後の色) で塗る
 		NSColor* color = [container currentTextColor];
-		NSImage* bitmap = [ebook fontImageWithCode:argv[0]  kind:kFontTypeWide size:kFontImageSizeSmall color:color];
+		NSImage* bitmap = [ebook fontImageWithCode:argv[0]  kind:kFontTypeWide size:kFontImageSizeSmall color:nil];
 		if(bitmap != nil){
 			int height = [[container paramatorForkey:EBFontImageHeight] intValue];
 			NSSize size = [bitmap size];
 			NSInteger width = round(height * size.width / size.height);
 			[bitmap setSize:NSMakeSize(width,height)];
 			
-			[container appendImage:bitmap];
+			NSString* alternative = [ebook stringWithCode:argv[0] kind:kFontTypeWide];
+			[container appendImage:bitmap tintColor:color alternative:([alternative isEqualToString:@"?"] ? @"〓" : alternative)];
 		}else{
 			[container appendString:@"?"];
 		}		

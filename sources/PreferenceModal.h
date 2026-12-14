@@ -13,6 +13,7 @@
 
 +(PreferenceModal*) sharedPreference;
 +(id) prefForKey:(NSString*) key;
++(void) setPref:(id) value forKey:(NSString*) key;
 +(NSColor*) colorForKey:(NSString*) key;
 +(NSFont*) fontForKey:(NSString*) key;
 +(NSMutableDictionary*) dictioanryPreferenceForId:(NSString*) identifier;

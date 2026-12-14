@@ -23,6 +23,7 @@
 	NSMutableArray* _root;
 	NSMutableArray* _dictionaries;
 	NSMutableArray* _netDictionaries;
+	NSMutableArray* _systemDictionaries;
 	
 	NSTimer* _progressTimer;
     BOOL    _readableAll;
@@ -57,4 +58,6 @@
 							  directory:(NSString*) directoryName;
 
 -(void) createNetDictionaryArray;
+-(void) updateOptionalDictionaries;
+-(void) appendLocalDictionaryAtPath:(NSString*)path importer:(Class)importer parent:(DictionaryListItem*)parent bookmark:(NSURL*)bookmark;
 @end

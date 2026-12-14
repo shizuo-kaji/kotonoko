@@ -6,6 +6,7 @@
 
 
 #import "EBook.h"
+#import "PreferenceUtilities.h"
 #import <string.h>
 #import <eb/font.h>
 #import <eb/error.h>
@@ -44,7 +45,7 @@ typedef struct _SHit {
     EB_Position	content;
 } SHit;
 
-const NSUInteger MAX_HITS = 50;
+#define MAX_HITS 50
 const NSUInteger NUMBER_OF_WORDS = 5;
 
 static NSUInteger gEBookNumber = 1;
@@ -52,6 +53,11 @@ static NSNumber *yes, *no;
 
 @implementation EBook
 @synthesize ebookNumber = _ebookNumber;
+
++ (NSUInteger) allocateEBookNumber
+{
+    return gEBookNumber++;
+}
 @synthesize securityScopeBookmark = _securityScopeBookmark;
 
 #pragma mark Initalize
@@ -98,7 +104,7 @@ static NSNumber *yes, *no;
         eb_initialize_hookset(&_htmlHookset);
         eb_set_hooks(&_htmlHookset, get_html_hook());
 
-        _ebookNumber = gEBookNumber++;
+        _ebookNumber = [EBook allocateEBookNumber];
         _hasSerialContents = NO;
         
         self.securityScopeBookmark = nil;
@@ -258,8 +264,12 @@ static NSNumber *yes, *no;
     if(_activeSubbook >= 0 && _activeSubbook < _subbookNum && eb_subbook_title2(&_book, _subbook[_activeSubbook], title) == EB_SUCCESS){
 		length = strlen(title);
 		if (length > 0) {
+			// 末尾に半端なバイト (0xA0 など) が付いた題名があるので, 読めなければ1〜2バイト削って試す
+			NSString* str = nil;
+			for (NSUInteger trim = 0; trim <= 2 && trim < length && !str; trim++) {
+				str = [[NSString alloc] initWithData:[NSData dataWithBytes:title length:length - trim] encoding:NSJapaneseEUCStringEncoding];
+			}
 			tmp = [NSData dataWithBytes:title length:length];
-			NSString* str = [[NSString alloc] initWithData:tmp encoding:NSJapaneseEUCStringEncoding];
 			if (!str) {
 				NSStringEncoding eucEncoding = CFStringConvertEncodingToNSStringEncoding(kCFStringEncodingEUC_JP);
 				str = [[NSString alloc] initWithData:tmp encoding:eucEncoding];
@@ -612,6 +622,74 @@ static NSNumber *yes, *no;
 		}
 	}
 	return NO;
+}
+
+
+- (int) activeSubbook
+{
+	return _activeSubbook;
+}
+
+
+- (NSString*) bookPath
+{
+	if (eb_is_bound(&_book) == 0 || !_book.path) return nil;
+	return [[NSFileManager defaultManager] stringWithFileSystemRepresentation:_book.path length:strlen(_book.path)];
+}
+
+
+- (NSString*) subbookDirectoryPath
+{
+	if (!_book.subbook_current) return nil;
+	NSString* root = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:_book.path length:strlen(_book.path)];
+	NSString* dir = [NSString stringWithCString:_book.subbook_current->directory_name encoding:NSASCIIStringEncoding];
+	return dir ? [root stringByAppendingPathComponent:dir] : root;
+}
+
+
+- (BOOL) enumerateTextUsingBlock:(BOOL (^)(NSString* text, EBLocation location, double fraction))block
+{
+	EB_Position position;
+	if (!_book.subbook_current || eb_text(&_book, &position) != EB_SUCCESS) return NO;
+	if (eb_seek_text(&_book, &position) != EB_SUCCESS) return NO;
+	int startPage = _book.subbook_current->text.start_page;
+	int endPage = _book.subbook_current->text.end_page;
+	if (endPage <= startPage) endPage = startPage + 1;
+	
+	if (_securityScopeBookmark) [_securityScopeBookmark startAccessingSecurityScopedResource];
+	BOOL completed = YES;
+	EB_Position last = { -1, -1 };
+	for (;;) {
+		@autoreleasepool {
+			EB_Position here;
+			if (eb_tell_text(&_book, &here) != EB_SUCCESS) break;
+			if (here.page == last.page && here.offset == last.offset) break;	// 進まなくなったら終わり
+			last = here;
+			
+			// 設定 (paramator) の無い入れ物では, 外字は代替文字になり画像は入らない
+			EBookContainer* container = [[EBookContainer alloc] initWithEBook:self];
+			char buffer[1024];
+			ssize_t length = 0;
+			EB_Error_Code err;
+			do {
+				err = eb_read_text(&_book, &_appendix, &_textHookset, (__bridge void *)(container), sizeof(buffer) - 1, buffer, &length);
+				if (err == EB_SUCCESS && length > 0) {
+					NSString* str = [self stringFromBuffer:buffer length:length];
+					if (str) [container appendString:str];
+				}
+			} while (err == EB_SUCCESS && length > 0);
+			
+			NSString* text = [[[container attributedString] string] stringByReplacingOccurrencesOfString:@"\uFFFC" withString:@""];
+			double fraction = MIN(1.0, MAX(0.0, (double)(here.page - startPage) / (endPage - startPage)));
+			if (!block(text, EBMakeLocation(_ebookNumber, here.page, here.offset), fraction)) {
+				completed = NO;
+				break;
+			}
+			if (eb_forward_text(&_book, &_appendix) != EB_SUCCESS) break;
+		}
+	}
+	if (_securityScopeBookmark) [_securityScopeBookmark stopAccessingSecurityScopedResource];
+	return completed;
 }
 
 
@@ -1124,12 +1202,14 @@ static NSNumber *yes, *no;
 		return NULL;
     }
     
-	if(!color){
-		color = [NSColor colorWithCalibratedRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+	// 動的な色やカタログ色でも成分を取り出せるよう sRGB に変換する
+	NSColor* rgbColor = [PreferenceUtilities sRGBColor:color];
+	if(!rgbColor){
+		rgbColor = [NSColor colorWithSRGBRed:0.0 green:0.0 blue:0.0 alpha:1.0];
 	}
-	unsigned int rgb = ((int)([color redComponent] * 0xFF) << 16) +
-						((int)([color greenComponent] * 0xFF) << 8) +
-						 (int)([color blueComponent] * 0xFF);
+	unsigned int rgb = ((int)([rgbColor redComponent] * 0xFF) << 16) +
+						((int)([rgbColor greenComponent] * 0xFF) << 8) +
+						 (int)([rgbColor blueComponent] * 0xFF);
 	eb_bitmap_to_png2((char*)bitmap, width, height, (char*)imagedata, &imagesize, rgb);
 	eb_unset_font(&_book);
 

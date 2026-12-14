@@ -5,6 +5,7 @@
 //
 
 #import "NavibarView.h"
+#import "PreferenceUtilities.h"
 
 
 @implementation NavibarView
@@ -29,10 +30,12 @@
     }else{
         NSRect bounds = self.bounds;
         
-        [[NSColor colorWithWhite:1.0f alpha:1.0f] set];
+        // 本文と同じ背景色にする (ダークモードでは暗くなる)
+        [[NSColor textBackgroundColor] set];
         NSRectFill(bounds);
         
-        [[NSColor colorWithWhite:0.5f alpha:1.0] set];
+        [[PreferenceUtilities colorWithLight:[NSColor colorWithWhite:0.5f alpha:1.0]
+                                        dark:[NSColor colorWithWhite:0.32f alpha:1.0]] set];
         NSBezierPath* line = [[NSBezierPath alloc] init];
         [line moveToPoint:NSMakePoint(bounds.origin.x,
                                       bounds.origin.y)];

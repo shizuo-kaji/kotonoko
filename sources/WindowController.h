@@ -112,6 +112,10 @@
 -(DictionaryBinder*) currentDictionaryBinder;
 -(void) setCurrentDictionaryBinder:(DictionaryBinder*) binder;
 - (void) searchWord:(NSString*)inWord max:(NSInteger)inMaxNumber;
+- (BOOL) hasSelectableElement:(NSArray*) array;
+- (NSArray*) searchBaseFormsOfWord:(NSString*) word method:(ESearchMethod) method max:(NSInteger) max;
+- (ContentsController*) contentsController;
+- (NSTableView*) headingTable;
 - (void) searchEntries:(NSArray*) inWord max:(NSInteger) inMaxNumber;
 
 

@@ -10,41 +10,23 @@
 
 @class ContentsHistory;
 
-@interface WebViewController : NSViewController
+// ネット辞書の表示 (WKWebView)
+@interface WebViewController : NSViewController <WKNavigationDelegate, WKUIDelegate>
 
-@property (weak, nonatomic) IBOutlet WebView* webview;
+@property (strong, nonatomic, readonly) WKWebView* webview;
 @property (strong, nonatomic) ContentsHistory* history;
 @property (weak, nonatomic, setter=setIndicator:) NSProgressIndicator* indicator;
+@property (assign, nonatomic, readonly) BOOL canMakeTextLarger;
+@property (assign, nonatomic, readonly) BOOL canMakeTextSmaller;
 
 -(instancetype) init;
 
 -(void) stopLoading;
 -(void) loadURL:(NSURL*) url;
-
 -(void) searchInContent:(NSString*) word;
--(NSArray*) webFrames;
--(void) addWebFramesWithParent:(WebFrame*)webFrame inArray:(NSMutableArray*)array;
 
--(void) webView:(WebView*)sender didFinishLoadForFrame:(WebFrame*)frame;
--(void)	webView:(WebView*)sender didFailLoadWithError:(NSError*)error forFrame:(WebFrame *)frame;
--(void) webView:(WebView*)webView didFailProvisionalLoadWithError:(NSError*)error forFrame:(WebFrame*)frame;
--(void) showErrorPage:(NSError*)error forFrame:(WebFrame*)frame;
--(NSString*) createErrorHtml:(NSError*) error;
-
-
--(void) webView:(WebView*) sender decidePolicyForNavigationAction:(NSDictionary*) info request:(NSURLRequest*) request frame:(WebFrame*) frame decisionListener:(id <WebPolicyDecisionListener >) listener;
+-(IBAction) makeTextLarger:(id)sender;
+-(IBAction) makeTextSmaller:(id)sender;
+-(IBAction) makeTextStandardSize:(id)sender;
 
 @end
-
-
-
-@interface WebViewAnimation : NSAnimation
-
-@property (weak, atomic) WebView* webview;
-@property (assign, readonly) CGFloat endScale;
-@property (assign, readonly) CGFloat startScale;
-
--(id)initWithWebView:(WebView*)webview scale:(CGFloat)scale duration:(NSTimeInterval)duration animationCurve:(NSAnimationCurve)animationCurve;
--(void)setCurrentProgress:(NSAnimationProgress)progress;
-
-@end;

@@ -14,18 +14,28 @@
 			<key>SearchID</key>
 			<integer>0</integer>
 			<key>SearchURL</key>
-			<string>http://www.weblio.jp/content</string>
+			<string>https://www.weblio.jp/content/</string>
 			<key>Template</key>
-			<string>?query={searchTerms}</string>
+			<string>{searchTerms}</string>
 			<key>Title</key>
-			<string>Includes</string>
+			<string>Look up</string>
+		</dict>
+		<dict>
+			<key>SearchID</key>
+			<integer>2</integer>
+			<key>SearchURL</key>
+			<string>https://www.weblio.jp/content_find</string>
+			<key>Template</key>
+			<string>?query={searchTerms}&amp;searchType=text</string>
+			<key>Title</key>
+			<string>In text</string>
 		</dict>
 	</array>
 	<key>ShortName</key>
-	<string>weblio</string>
+	<string>Weblio</string>
 	<key>Version</key>
-	<real>1</real>
+	<real>1.0</real>
 	<key>title</key>
-	<string>weblio dictionaries</string>
+	<string>Weblio</string>
 </dict>
 </plist>

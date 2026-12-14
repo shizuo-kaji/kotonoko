@@ -5,6 +5,7 @@
 //
 
 #import "GradientButton.h"
+#import "PreferenceUtilities.h"
 
 
 @implementation GradientButton
@@ -25,7 +26,7 @@
 -(void) drawBezelWithFrame:(NSRect)frame inView:(NSView*)view
 {
 	BOOL highlighted = ([self isHighlighted] && (([self highlightsBy] & NSChangeGrayCellMask) == NSChangeGrayCellMask))
-	|| ([self state] == NSOnState && (([self showsStateBy] & NSChangeGrayCellMask) == NSChangeGrayCellMask));
+	|| ([self state] == NSControlStateValueOn && (([self showsStateBy] & NSChangeGrayCellMask) == NSChangeGrayCellMask));
 	BOOL enable = [self isEnabled];
 	
 	[NSGraphicsContext saveGraphicsState];
@@ -33,6 +34,16 @@
 	CGFloat startWhite = enable ? (highlighted ? .65 : .99) : .93;
 	CGFloat endWhite = enable ? (highlighted ? .62 : .95) : .95;
 	CGFloat baseWhite = enable ? (highlighted ? .59 : .9) : .92;
+	CGFloat edgeWhite = highlighted ? .5 : 1.0;
+	CGFloat borderWhite = .75;
+	if([PreferenceUtilities isDarkAppearance:[view effectiveAppearance]]){
+		// ダークモードでは明暗を反転した配色にする
+		startWhite = enable ? (highlighted ? .38 : .27) : .22;
+		endWhite = enable ? (highlighted ? .35 : .24) : .22;
+		baseWhite = enable ? (highlighted ? .32 : .21) : .20;
+		edgeWhite = highlighted ? .45 : .35;
+		borderWhite = .30;
+	}
     
 	NSRect bounds = frame;
 	bounds = NSMakeRect(bounds.origin.x+1, bounds.origin.y, bounds.size.width-2, bounds.size.height-1);
@@ -48,7 +59,7 @@
 	[[NSColor colorWithDeviceWhite:baseWhite alpha:1.0] set];
 	NSRectFill(baseRect);
 	
-	[[NSColor colorWithDeviceWhite:(highlighted ? .5 : 1.0) alpha:.5] set];
+	[[NSColor colorWithDeviceWhite:edgeWhite alpha:.5] set];
 	[NSBezierPath strokeLineFromPoint:NSMakePoint(bounds.origin.x, bounds.origin.y)
 							  toPoint:NSMakePoint(bounds.origin.x, bounds.origin.y+bounds.size.height)];
 	[NSBezierPath strokeLineFromPoint:NSMakePoint(bounds.origin.x+bounds.size.width, bounds.origin.y)
@@ -57,7 +68,7 @@
 	
 	//-- draw border
 	bounds = frame;
-	[[NSColor colorWithDeviceWhite:.75 alpha:1.0] set];
+	[[NSColor colorWithDeviceWhite:borderWhite alpha:1.0] set];
 	NSBezierPath* border = [NSBezierPath bezierPath];
 	[border setLineWidth:2.0];
 	[border moveToPoint:NSMakePoint(bounds.origin.x, bounds.origin.y)];

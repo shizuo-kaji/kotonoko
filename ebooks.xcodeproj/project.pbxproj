@@ -67,7 +67,6 @@
 		0DC8FBEC165E370600307AB2 /* MoviePanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 0DC8FBDA165E370600307AB2 /* MoviePanel.xib */; };
 		0DC8FBED165E370600307AB2 /* MultiSearchEntry.xib in Resources */ = {isa = PBXBuildFile; fileRef = 0DC8FBDB165E370600307AB2 /* MultiSearchEntry.xib */; };
 		0DC8FBEE165E370600307AB2 /* ProgressPanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 0DC8FBDC165E370600307AB2 /* ProgressPanel.xib */; };
-		0DC8FBEF165E370600307AB2 /* WebView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 0DC8FBDD165E370600307AB2 /* WebView.xib */; };
 		0DC8FC38165E374A00307AB2 /* icon_bitmap.png in Resources */ = {isa = PBXBuildFile; fileRef = 0DC8FC0D165E374A00307AB2 /* icon_bitmap.png */; };
 		0DC8FC3A165E374A00307AB2 /* icon_font.png in Resources */ = {isa = PBXBuildFile; fileRef = 0DC8FC0F165E374A00307AB2 /* icon_font.png */; };
 		0DC8FC3C165E374A00307AB2 /* icon_movie.png in Resources */ = {isa = PBXBuildFile; fileRef = 0DC8FC11165E374A00307AB2 /* icon_movie.png */; };
@@ -112,7 +111,6 @@
 		0DC8FC9A165E394100307AB2 /* EBookController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0DC8FB72165E365800307AB2 /* EBookController.m */; };
 		0DC8FC9B165E394100307AB2 /* EBookHookFunctions.m in Sources */ = {isa = PBXBuildFile; fileRef = 0DC8FB74165E365800307AB2 /* EBookHookFunctions.m */; };
 		0DC8FC9D165E394100307AB2 /* EBookUtilities.m in Sources */ = {isa = PBXBuildFile; fileRef = 0DC8FB78165E365800307AB2 /* EBookUtilities.m */; };
-		0DC8FC9E165E394100307AB2 /* EBStyleSheet.m in Sources */ = {isa = PBXBuildFile; fileRef = 0DC8FB7A165E365800307AB2 /* EBStyleSheet.m */; };
 		0DC8FC9F165E394100307AB2 /* FontCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 0DC8FB7D165E365800307AB2 /* FontCell.m */; };
 		0DC8FCA0165E394100307AB2 /* FontMatrixController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0DC8FB7F165E365800307AB2 /* FontMatrixController.m */; };
 		0DC8FCA1165E394100307AB2 /* FontNameToFontFamilyTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 0DC8FB81165E365800307AB2 /* FontNameToFontFamilyTransformer.m */; };
@@ -154,6 +152,25 @@
 		0DF94D0F19F558DB00A91268 /* icon_horizonal.png in Resources */ = {isa = PBXBuildFile; fileRef = 0DF94D0C19F558DB00A91268 /* icon_horizonal.png */; };
 		0DF94D1019F558DB00A91268 /* icon_vertical.png in Resources */ = {isa = PBXBuildFile; fileRef = 0DF94D0D19F558DB00A91268 /* icon_vertical.png */; };
 		0DF94D1319F64A1C00A91268 /* icon_underline.png in Resources */ = {isa = PBXBuildFile; fileRef = 0DF94D1219F64A1C00A91268 /* icon_underline.png */; };
+		A2450C4783DAD324B4DD8F42 /* DictionaryImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = FEA9CB0988A24C90AA51BF2D /* DictionaryImporter.m */; };
+		2BC3161DCE410B1363F665A6 /* DictionaryIndex.m in Sources */ = {isa = PBXBuildFile; fileRef = FB5A8FED68F212D532593A80 /* DictionaryIndex.m */; };
+		C825A7FEAA17C1BBC8528F77 /* BasicImporters.m in Sources */ = {isa = PBXBuildFile; fileRef = C3A6BF84452776DAEE768527 /* BasicImporters.m */; };
+		CE6DA763A0CAE9F7675BE3CF /* LocalBook.m in Sources */ = {isa = PBXBuildFile; fileRef = 8A4FF1008BB0A3C9EA8FFDC4 /* LocalBook.m */; };
+		D497DEE41BAB46AF063A08E5 /* SystemDictionary.m in Sources */ = {isa = PBXBuildFile; fileRef = 78DB6668BA0EB5E0406CA765 /* SystemDictionary.m */; };
+		5BF0C998AED285248FF2A3D0 /* ImportProgressPanel.m in Sources */ = {isa = PBXBuildFile; fileRef = 70560791F92A3DC303E5B41E /* ImportProgressPanel.m */; };
+		3C4DE187B591EE77BC376E5E /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 403FEB24319AADF5278270A6 /* libsqlite3.tbd */; };
+		7B5BDF6909DB375146CE935A /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = ECAE309A253E3F49FCEF3919 /* libz.tbd */; };
+		FBE22A61E0C578A675D7EF65 /* FullTextIndexer.m in Sources */ = {isa = PBXBuildFile; fileRef = E2CAE46275A4654DDC9A0459 /* FullTextIndexer.m */; };
+		E00724839E25B718D84F257F /* Lemmatizer.m in Sources */ = {isa = PBXBuildFile; fileRef = 93C368C5028911B7E1C082D1 /* Lemmatizer.m */; };
+		EFA5B56BA9D4A23E2CC027F1 /* WordListController.m in Sources */ = {isa = PBXBuildFile; fileRef = 290C57A3205A151E8110953C /* WordListController.m */; };
+		5FBE4CA0884CA2693C6DD912 /* ToolsController.m in Sources */ = {isa = PBXBuildFile; fileRef = A56C01C6636DA636352F9F93 /* ToolsController.m */; };
+		4DD02AFC759CD1572A017F6A /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 42E1E80E24624A9A217930B4 /* Carbon.framework */; };
+		981AB3A6DE5D654BCC8B1667 /* ApplicationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 79CAB63A7EBBEF0E14F4B2A5 /* ApplicationServices.framework */; };
+		B208994061451C50D41E5589 /* NaturalLanguage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7F79FD52B05BEFC632A5D22E /* NaturalLanguage.framework */; };
+		E0236CE6D5B918C2EB2C6FDA /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 268BDA45A7692AC30F655BCA /* UniformTypeIdentifiers.framework */; };
+		894BD0212A377D11FB35F2F8 /* KotonokoIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED1E9B7D6B3E38331BA9E5A6 /* KotonokoIntents.swift */; };
+		0C4946DD40BE83CBA62D4B91 /* MDictImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = 90D6BC667B3192196F526DDF /* MDictImporter.m */; };
+		B8F75F5603388B0E4EDCDCEA /* PDICImporter.m in Sources */ = {isa = PBXBuildFile; fileRef = 27193EFBE25C08625F21FF10 /* PDICImporter.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -295,8 +312,6 @@
 		0DC8FB74165E365800307AB2 /* EBookHookFunctions.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = EBookHookFunctions.m; path = sources/EBookHookFunctions.m; sourceTree = SOURCE_ROOT; };
 		0DC8FB77165E365800307AB2 /* EBookUtilities.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = EBookUtilities.h; path = sources/EBookUtilities.h; sourceTree = SOURCE_ROOT; };
 		0DC8FB78165E365800307AB2 /* EBookUtilities.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = EBookUtilities.m; path = sources/EBookUtilities.m; sourceTree = SOURCE_ROOT; };
-		0DC8FB79165E365800307AB2 /* EBStyleSheet.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = EBStyleSheet.h; path = sources/EBStyleSheet.h; sourceTree = SOURCE_ROOT; };
-		0DC8FB7A165E365800307AB2 /* EBStyleSheet.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = EBStyleSheet.m; path = sources/EBStyleSheet.m; sourceTree = SOURCE_ROOT; };
 		0DC8FB7B165E365800307AB2 /* ELDefines.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = ELDefines.h; path = sources/ELDefines.h; sourceTree = SOURCE_ROOT; };
 		0DC8FB7C165E365800307AB2 /* FontCell.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = FontCell.h; path = sources/FontCell.h; sourceTree = SOURCE_ROOT; };
 		0DC8FB7D165E365800307AB2 /* FontCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = FontCell.m; path = sources/FontCell.m; sourceTree = SOURCE_ROOT; };
@@ -365,7 +380,6 @@
 		0DC8FBDA165E370600307AB2 /* MoviePanel.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = MoviePanel.xib; path = xib/MoviePanel.xib; sourceTree = SOURCE_ROOT; };
 		0DC8FBDB165E370600307AB2 /* MultiSearchEntry.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = MultiSearchEntry.xib; path = xib/MultiSearchEntry.xib; sourceTree = SOURCE_ROOT; };
 		0DC8FBDC165E370600307AB2 /* ProgressPanel.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = ProgressPanel.xib; path = xib/ProgressPanel.xib; sourceTree = SOURCE_ROOT; };
-		0DC8FBDD165E370600307AB2 /* WebView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = WebView.xib; path = xib/WebView.xib; sourceTree = SOURCE_ROOT; };
 		0DC8FC0D165E374A00307AB2 /* icon_bitmap.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = icon_bitmap.png; path = resources/icon_bitmap.png; sourceTree = SOURCE_ROOT; };
 		0DC8FC0F165E374A00307AB2 /* icon_font.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = icon_font.png; path = resources/icon_font.png; sourceTree = SOURCE_ROOT; };
 		0DC8FC11165E374A00307AB2 /* icon_movie.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = icon_movie.png; path = resources/icon_movie.png; sourceTree = SOURCE_ROOT; };
@@ -396,6 +410,37 @@
 		0DF94D0C19F558DB00A91268 /* icon_horizonal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = icon_horizonal.png; path = resources/icon_horizonal.png; sourceTree = SOURCE_ROOT; };
 		0DF94D0D19F558DB00A91268 /* icon_vertical.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = icon_vertical.png; path = resources/icon_vertical.png; sourceTree = SOURCE_ROOT; };
 		0DF94D1219F64A1C00A91268 /* icon_underline.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = icon_underline.png; path = resources/icon_underline.png; sourceTree = SOURCE_ROOT; };
+		28D48F8F36ED6457488ACE24 /* DictionaryImporter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = DictionaryImporter.h; path = sources/DictionaryImporter.h; sourceTree = SOURCE_ROOT; };
+		FEA9CB0988A24C90AA51BF2D /* DictionaryImporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DictionaryImporter.m; path = sources/DictionaryImporter.m; sourceTree = SOURCE_ROOT; };
+		0E5867E1225635D599152C47 /* DictionaryIndex.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = DictionaryIndex.h; path = sources/DictionaryIndex.h; sourceTree = SOURCE_ROOT; };
+		FB5A8FED68F212D532593A80 /* DictionaryIndex.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DictionaryIndex.m; path = sources/DictionaryIndex.m; sourceTree = SOURCE_ROOT; };
+		CB98D65F338F777F82764367 /* BasicImporters.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = BasicImporters.h; path = sources/BasicImporters.h; sourceTree = SOURCE_ROOT; };
+		C3A6BF84452776DAEE768527 /* BasicImporters.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = BasicImporters.m; path = sources/BasicImporters.m; sourceTree = SOURCE_ROOT; };
+		3AAD17AF9FB68F466D6F5CBB /* LocalBook.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = LocalBook.h; path = sources/LocalBook.h; sourceTree = SOURCE_ROOT; };
+		8A4FF1008BB0A3C9EA8FFDC4 /* LocalBook.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = LocalBook.m; path = sources/LocalBook.m; sourceTree = SOURCE_ROOT; };
+		73C6E0465B4F050D5B091567 /* SystemDictionary.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SystemDictionary.h; path = sources/SystemDictionary.h; sourceTree = SOURCE_ROOT; };
+		78DB6668BA0EB5E0406CA765 /* SystemDictionary.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SystemDictionary.m; path = sources/SystemDictionary.m; sourceTree = SOURCE_ROOT; };
+		E1040FE6311A78162DC81D5B /* ImportProgressPanel.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ImportProgressPanel.h; path = sources/ImportProgressPanel.h; sourceTree = SOURCE_ROOT; };
+		70560791F92A3DC303E5B41E /* ImportProgressPanel.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ImportProgressPanel.m; path = sources/ImportProgressPanel.m; sourceTree = SOURCE_ROOT; };
+		403FEB24319AADF5278270A6 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.text-based-dylib-definition; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
+		ECAE309A253E3F49FCEF3919 /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.text-based-dylib-definition; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
+		561C9F9FF67344D7A9F3066A /* FullTextIndexer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = FullTextIndexer.h; path = sources/FullTextIndexer.h; sourceTree = SOURCE_ROOT; };
+		E2CAE46275A4654DDC9A0459 /* FullTextIndexer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = FullTextIndexer.m; path = sources/FullTextIndexer.m; sourceTree = SOURCE_ROOT; };
+		39ED566A460F462D1B26174C /* Lemmatizer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Lemmatizer.h; path = sources/Lemmatizer.h; sourceTree = SOURCE_ROOT; };
+		93C368C5028911B7E1C082D1 /* Lemmatizer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = Lemmatizer.m; path = sources/Lemmatizer.m; sourceTree = SOURCE_ROOT; };
+		C41AA9120F268966C2D4C435 /* WordListController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = WordListController.h; path = sources/WordListController.h; sourceTree = SOURCE_ROOT; };
+		290C57A3205A151E8110953C /* WordListController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = WordListController.m; path = sources/WordListController.m; sourceTree = SOURCE_ROOT; };
+		189956311076399EEC39D20F /* ToolsController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ToolsController.h; path = sources/ToolsController.h; sourceTree = SOURCE_ROOT; };
+		A56C01C6636DA636352F9F93 /* ToolsController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ToolsController.m; path = sources/ToolsController.m; sourceTree = SOURCE_ROOT; };
+		42E1E80E24624A9A217930B4 /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
+		79CAB63A7EBBEF0E14F4B2A5 /* ApplicationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ApplicationServices.framework; path = System/Library/Frameworks/ApplicationServices.framework; sourceTree = SDKROOT; };
+		7F79FD52B05BEFC632A5D22E /* NaturalLanguage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NaturalLanguage.framework; path = System/Library/Frameworks/NaturalLanguage.framework; sourceTree = SDKROOT; };
+		268BDA45A7692AC30F655BCA /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		ED1E9B7D6B3E38331BA9E5A6 /* KotonokoIntents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = KotonokoIntents.swift; path = sources/KotonokoIntents.swift; sourceTree = SOURCE_ROOT; };
+		5D80A5CE9029D4F384DE144D /* MDictImporter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = MDictImporter.h; path = sources/MDictImporter.h; sourceTree = SOURCE_ROOT; };
+		90D6BC667B3192196F526DDF /* MDictImporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = MDictImporter.m; path = sources/MDictImporter.m; sourceTree = SOURCE_ROOT; };
+		F575DF99DB216BD0E560E91B /* PDICImporter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = PDICImporter.h; path = sources/PDICImporter.h; sourceTree = SOURCE_ROOT; };
+		27193EFBE25C08625F21FF10 /* PDICImporter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = PDICImporter.m; path = sources/PDICImporter.m; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -403,6 +448,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E0236CE6D5B918C2EB2C6FDA /* UniformTypeIdentifiers.framework in Frameworks */,
+				B208994061451C50D41E5589 /* NaturalLanguage.framework in Frameworks */,
+				981AB3A6DE5D654BCC8B1667 /* ApplicationServices.framework in Frameworks */,
+				4DD02AFC759CD1572A017F6A /* Carbon.framework in Frameworks */,
+				7B5BDF6909DB375146CE935A /* libz.tbd in Frameworks */,
+				3C4DE187B591EE77BC376E5E /* libsqlite3.tbd in Frameworks */,
 				0DCA0B771993B9FB00B3BA6A /* AVFoundation.framework in Frameworks */,
 				0DCA0B751993AEA200B3BA6A /* AVKit.framework in Frameworks */,
 				0D8A6D0116A3CB0100E5F993 /* libeb.dylib in Frameworks */,
@@ -702,6 +753,12 @@
 		0DC8FA1A165E2C2500307AB2 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				268BDA45A7692AC30F655BCA /* UniformTypeIdentifiers.framework */,
+				7F79FD52B05BEFC632A5D22E /* NaturalLanguage.framework */,
+				79CAB63A7EBBEF0E14F4B2A5 /* ApplicationServices.framework */,
+				42E1E80E24624A9A217930B4 /* Carbon.framework */,
+				ECAE309A253E3F49FCEF3919 /* libz.tbd */,
+				403FEB24319AADF5278270A6 /* libsqlite3.tbd */,
 				0DCA0B761993B9FB00B3BA6A /* AVFoundation.framework */,
 				0DCA0B741993AEA200B3BA6A /* AVKit.framework */,
 				0DC8FC7F165E389F00307AB2 /* WebKit.framework */,
@@ -801,8 +858,6 @@
 				0DC8FB64165E365800307AB2 /* DictionarySetModal.m */,
 				0DC8FB65165E365800307AB2 /* DictionaryTreeController.h */,
 				0DC8FB66165E365800307AB2 /* DictionaryTreeController.m */,
-				0DC8FB79165E365800307AB2 /* EBStyleSheet.h */,
-				0DC8FB7A165E365800307AB2 /* EBStyleSheet.m */,
 				0DC8FB7B165E365800307AB2 /* ELDefines.h */,
 				0DC8FBA9165E365800307AB2 /* PreferenceDefines.h */,
 				0DC8FBAA165E365800307AB2 /* PreferenceModal.h */,
@@ -829,6 +884,31 @@
 		0DC8FB3D165E358F00307AB2 /* Dictionary */ = {
 			isa = PBXGroup;
 			children = (
+				27193EFBE25C08625F21FF10 /* PDICImporter.m */,
+				F575DF99DB216BD0E560E91B /* PDICImporter.h */,
+				90D6BC667B3192196F526DDF /* MDictImporter.m */,
+				5D80A5CE9029D4F384DE144D /* MDictImporter.h */,
+				ED1E9B7D6B3E38331BA9E5A6 /* KotonokoIntents.swift */,
+				A56C01C6636DA636352F9F93 /* ToolsController.m */,
+				189956311076399EEC39D20F /* ToolsController.h */,
+				290C57A3205A151E8110953C /* WordListController.m */,
+				C41AA9120F268966C2D4C435 /* WordListController.h */,
+				93C368C5028911B7E1C082D1 /* Lemmatizer.m */,
+				39ED566A460F462D1B26174C /* Lemmatizer.h */,
+				E2CAE46275A4654DDC9A0459 /* FullTextIndexer.m */,
+				561C9F9FF67344D7A9F3066A /* FullTextIndexer.h */,
+				70560791F92A3DC303E5B41E /* ImportProgressPanel.m */,
+				E1040FE6311A78162DC81D5B /* ImportProgressPanel.h */,
+				78DB6668BA0EB5E0406CA765 /* SystemDictionary.m */,
+				73C6E0465B4F050D5B091567 /* SystemDictionary.h */,
+				8A4FF1008BB0A3C9EA8FFDC4 /* LocalBook.m */,
+				3AAD17AF9FB68F466D6F5CBB /* LocalBook.h */,
+				C3A6BF84452776DAEE768527 /* BasicImporters.m */,
+				CB98D65F338F777F82764367 /* BasicImporters.h */,
+				FB5A8FED68F212D532593A80 /* DictionaryIndex.m */,
+				0E5867E1225635D599152C47 /* DictionaryIndex.h */,
+				FEA9CB0988A24C90AA51BF2D /* DictionaryImporter.m */,
+				28D48F8F36ED6457488ACE24 /* DictionaryImporter.h */,
 				0DC8FB5F165E365800307AB2 /* DictionaryListItem.h */,
 				0DC8FB60165E365800307AB2 /* DictionaryListItem.m */,
 				0DC8FB61165E365800307AB2 /* DictionaryManager.h */,
@@ -868,7 +948,6 @@
 				0DC8FBDA165E370600307AB2 /* MoviePanel.xib */,
 				0DC8FBDB165E370600307AB2 /* MultiSearchEntry.xib */,
 				0DC8FBDC165E370600307AB2 /* ProgressPanel.xib */,
-				0DC8FBDD165E370600307AB2 /* WebView.xib */,
 			);
 			name = xib;
 			sourceTree = "<group>";
@@ -976,7 +1055,6 @@
 				0DC8FBEC165E370600307AB2 /* MoviePanel.xib in Resources */,
 				0DC8FBED165E370600307AB2 /* MultiSearchEntry.xib in Resources */,
 				0DC8FBEE165E370600307AB2 /* ProgressPanel.xib in Resources */,
-				0DC8FBEF165E370600307AB2 /* WebView.xib in Resources */,
 				0DC8FC38165E374A00307AB2 /* icon_bitmap.png in Resources */,
 				0DF94D1319F64A1C00A91268 /* icon_underline.png in Resources */,
 				0DC8FC3A165E374A00307AB2 /* icon_font.png in Resources */,
@@ -1058,6 +1136,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B8F75F5603388B0E4EDCDCEA /* PDICImporter.m in Sources */,
+				0C4946DD40BE83CBA62D4B91 /* MDictImporter.m in Sources */,
+				894BD0212A377D11FB35F2F8 /* KotonokoIntents.swift in Sources */,
+				5FBE4CA0884CA2693C6DD912 /* ToolsController.m in Sources */,
+				EFA5B56BA9D4A23E2CC027F1 /* WordListController.m in Sources */,
+				E00724839E25B718D84F257F /* Lemmatizer.m in Sources */,
+				FBE22A61E0C578A675D7EF65 /* FullTextIndexer.m in Sources */,
+				5BF0C998AED285248FF2A3D0 /* ImportProgressPanel.m in Sources */,
+				D497DEE41BAB46AF063A08E5 /* SystemDictionary.m in Sources */,
+				CE6DA763A0CAE9F7675BE3CF /* LocalBook.m in Sources */,
+				C825A7FEAA17C1BBC8528F77 /* BasicImporters.m in Sources */,
+				2BC3161DCE410B1363F665A6 /* DictionaryIndex.m in Sources */,
+				A2450C4783DAD324B4DD8F42 /* DictionaryImporter.m in Sources */,
 				0DC8FC81165E394100307AB2 /* ACBindingItem.m in Sources */,
 				0DC8FC82165E394100307AB2 /* AcknowledgmentsWindowController.m in Sources */,
 				0DC8FC83165E394100307AB2 /* ACMenuBinder.m in Sources */,
@@ -1084,7 +1175,6 @@
 				0DC8FC9A165E394100307AB2 /* EBookController.m in Sources */,
 				0DC8FC9B165E394100307AB2 /* EBookHookFunctions.m in Sources */,
 				0DC8FC9D165E394100307AB2 /* EBookUtilities.m in Sources */,
-				0DC8FC9E165E394100307AB2 /* EBStyleSheet.m in Sources */,
 				0D55665B1991A04C00C1DC91 /* WebViewController.m in Sources */,
 				0DC8FC9F165E394100307AB2 /* FontCell.m in Sources */,
 				0DCA0B731993ADE800B3BA6A /* PlayerViewController.m in Sources */,
@@ -1266,13 +1356,15 @@
 					"$(inherited)",
 					"$(SRCROOT)/eblib/eb-4.4.3/eb/.libs",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_LDFLAGS = (
 					"-ObjC",
 					"$(SRCROOT)/eblib/eb-4.4.3/eb/.libs/libeb.a",
 					"-lz",
 					"-lresolv",
+					"-weak_framework",
+					AppIntents,
 				);
 				SDKROOT = macosx;
 				USER_HEADER_SEARCH_PATHS = "$(BUILD_ROOT)/../IntermediateBuildFilesPath/UninstalledProducts $(BUILT_PRODUCTS_DIR)";
@@ -1303,12 +1395,14 @@
 					"$(inherited)",
 					"$(SRCROOT)/eblib/eb-4.4.3/eb/.libs",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				OTHER_LDFLAGS = (
 					"-ObjC",
 					"$(SRCROOT)/eblib/eb-4.4.3/eb/.libs/libeb.a",
 					"-lz",
 					"-lresolv",
+					"-weak_framework",
+					AppIntents,
 				);
 				SDKROOT = macosx;
 				USER_HEADER_SEARCH_PATHS = "$(BUILD_ROOT)/../IntermediateBuildFilesPath/UninstalledProducts $(BUILT_PRODUCTS_DIR)";
@@ -1325,9 +1419,10 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Prefix-ebooks.pch";
 				INFOPLIST_FILE = "Info-ebooks.plist";
+				SWIFT_VERSION = 5.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(SRCROOT)/eblib/eb-4.4.3/eb/.libs";
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				SDKROOT = macosx;
@@ -1345,9 +1440,10 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Prefix-ebooks.pch";
 				INFOPLIST_FILE = "Info-ebooks.plist";
+				SWIFT_VERSION = 5.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(SRCROOT)/eblib/eb-4.4.3/eb/.libs";
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				"OTHER_CODE_SIGN_FLAGS[sdk=*]" = "--deep";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";

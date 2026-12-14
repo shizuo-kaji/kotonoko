@@ -15,7 +15,7 @@
 // 背景を描く
 -(void) drawBezelWithFrame:(NSRect)frame inView:(NSView*)view
 {
-    if(((self.highlightsBy & NSPushInCellMask) && self.state == NSOnState) || self.isHighlighted == YES){
+    if(((self.highlightsBy & NSPushInCellMask) && self.state == NSControlStateValueOn) || self.isHighlighted == YES){
         //NSColor *beginColor = [NSColor colorWithDeviceRed:0.37f green:0.42f blue:0.52f alpha:1.0f];
         //NSColor *endColor = [NSColor colorWithDeviceRed:0.57f green:0.62f blue:0.72f alpha:1.0f];
         

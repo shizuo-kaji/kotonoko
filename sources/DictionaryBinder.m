@@ -368,6 +368,12 @@ static unsigned sBinderIdentifier = kFirstBinderId;
 #pragma mark -
 
 @implementation SingleBinder
+
+-(id) dictionaryItem
+{
+	return [[DictionaryManager sharedDictionaryManager] dictionaryForIdentity:_ebook];
+}
+
 //-- initWithDictionaryListItem
 // 初期化
 -(id) initWithDictionaryListItem:(DictionaryListItem*) item
@@ -670,6 +676,9 @@ static unsigned sBinderIdentifier = kFirstBinderId;
 								[NSNumber numberWithInt:kSearchMethodKeyword], @"tag",
 									@"Keyword Search", @"title", nil]];
 	}
+	if([self hasSearchMethod:kSearchMethodFullText]){
+		[searchMethods addObject:@{@"tag": @(kSearchMethodFullText), @"title": @"Full Text Search"}];
+	}
 	return searchMethods;
 }
 
@@ -698,7 +707,7 @@ static unsigned sBinderIdentifier = kFirstBinderId;
 {
 	NSMutableAttributedString* copyright = [[NSMutableAttributedString alloc] initWithString:@""];
 	NSMutableParagraphStyle* style = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-	[style setAlignment:NSCenterTextAlignment];
+	[style setAlignment:NSTextAlignmentCenter];
 	
 	[copyright appendAttributedString:[[NSAttributedString alloc] initWithString:@"\r\r"]];
 	

@@ -63,7 +63,7 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 		id it;
 		while(it = [e nextObject]){
 			[it setHighlighted:([it tag] == _pressedIndex)];
-			[it setState:([it tag] == _selectedIndex ? NSOnState : NSOffState)];
+			[it setState:([it tag] == _selectedIndex ? NSControlStateValueOn : NSControlStateValueOff)];
 			[it drawWithFrame:cellSize inView:self];
 			cellSize.size.width = width;
 			cellSize.origin.x -= width;
@@ -83,8 +83,8 @@ const NSString* kMatrixSelectionBindingIdentifier = @"selectedIndex";
 	[cell setBezeled:NO];
 	//[cell setBezelStyle:NSShadowlessSquareBezelStyle];
 	
-	[cell setBezelStyle:NSSmallSquareBezelStyle];
-	[cell setButtonType:NSPushOnPushOffButton];
+	[cell setBezelStyle:NSBezelStyleSmallSquare];
+	[cell setButtonType:NSButtonTypePushOnPushOff];
 	[cell setBaseWritingDirection:NSWritingDirectionNatural];
 	[cell setLineBreakMode:NSLineBreakByTruncatingMiddle];
 	[cell setImagePosition:NSNoImage];

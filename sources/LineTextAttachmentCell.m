@@ -7,6 +7,7 @@
 
 
 #import "LineTextAttachmentCell.h"
+#import "PreferenceUtilities.h"
 
 
 @implementation LineTextAttachmentCell
@@ -30,7 +31,8 @@
 //
 -(void) drawWithFrame:(NSRect)cellFrame inView:(NSView *)aView
 {
-	[[NSColor colorWithWhite:0.90f alpha:1.0] set];
+	[[PreferenceUtilities colorWithLight:[NSColor colorWithWhite:0.90f alpha:1.0]
+									dark:[NSColor colorWithWhite:0.30f alpha:1.0]] set];
 	NSBezierPath* line = [[NSBezierPath alloc] init];
 	[line moveToPoint:NSMakePoint(cellFrame.origin.x + 4,
 								  cellFrame.origin.y + cellFrame.size.height/2)];
@@ -133,5 +135,47 @@
 }
 
 
+
+@end
+
+
+
+#pragma mark -
+@implementation TintedImageAttachmentCell
+
+//-- initImageCell:tintColor:
+// 初期化. image は単色 (黒) の画像を想定する
+-(id) initImageCell:(NSImage*) image tintColor:(NSColor*) color
+{
+	self = [super initImageCell:image];
+	if(self){
+		_tintColor = color;
+	}
+	return self;
+}
+
+
+//-- drawWithFrame:inView:
+// 描画時の外観で色を解決して画像を塗る
+-(void) drawWithFrame:(NSRect)cellFrame inView:(NSView *)controlView
+{
+	NSImage* image = [self image];
+	if(image == nil || _tintColor == nil){
+		[super drawWithFrame:cellFrame inView:controlView];
+		return;
+	}
+	// 外観ごとに解決した色が変わったときだけ塗り直す
+	NSColor* resolved = [PreferenceUtilities sRGBColor:_tintColor];
+	if(_tintedImage == nil || ![resolved isEqual:_tintedColor]){
+		_tintedImage = [PreferenceUtilities image:image tintedWithColor:resolved];
+		_tintedColor = resolved;
+	}
+	[_tintedImage drawInRect:cellFrame
+			  fromRect:NSZeroRect
+			 operation:NSCompositingOperationSourceOver
+			  fraction:1.0
+		respectFlipped:YES
+				 hints:nil];
+}
 
 @end

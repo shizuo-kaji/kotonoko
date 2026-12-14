@@ -71,6 +71,7 @@ typedef enum {
     kSearchMethodEndWord	= 1,
     kSearchMethodKeyword	= 2,
 	kSearchMethodMenu		= 3,
+	kSearchMethodFullText	= 4,	// 全文検索 (SQLite の索引を使う)
     kSearchMethodSpecific	= 64,
     kSearchMethodMulti		= 256
 } ESearchMethod;

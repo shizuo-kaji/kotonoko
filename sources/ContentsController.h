@@ -114,6 +114,10 @@
 
 -(void) reloadContents;
 
+-(IBAction) makeTextLarger:(id)sender;
+-(IBAction) makeTextSmaller:(id)sender;
+-(IBAction) makeTextStandardSize:(id)sender;
+
 -(void) refleshTextOrientation;
 
 
@@ -146,4 +150,6 @@
 
 -(BOOL) contentsConinuity;
 -(void) stopAppendTimer;
+-(NSDictionary*) contentsParamator;
+-(NSURL*) currentURL;
 @end

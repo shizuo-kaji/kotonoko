@@ -5,6 +5,7 @@
 //
 
 
+#import "LocalBook.h"
 #import <WebKit/WebKit.h>
 
 #import "ContentsController.h"
@@ -20,7 +21,6 @@
 #import "NavibarView.h"
 #import "PlayerViewController.h"
 
-#import "EBStyleSheet.h"
 #import "FontTableElement.h"
 #import "NetDictionary.h"
 #import "EBookUtilities.h"
@@ -90,6 +90,103 @@ NSInteger const DIRECTION_OVER_BOTTOM = 1;
     
     [self refleshTextOrientation];
     self.textFinder = [[NSTextFinder alloc] init];
+    
+    // 拡大・縮小ボタンは本文とネット辞書の両方で使う
+    [_largeButton setTarget:self];
+    [_largeButton setAction:@selector(makeTextLarger:)];
+    [_smallButton setTarget:self];
+    [_smallButton setAction:@selector(makeTextSmaller:)];
+    [self updateZoomButtons];
+}
+
+
+#pragma mark Zoom
+static const CGFloat kMinContentsZoom = 0.5;
+static const CGFloat kMaxContentsZoom = 4.0;
+static const CGFloat kContentsZoomStep = 1.15;
+
+//-- contentsZoom
+// 本文の拡大率 (環境設定のフォントサイズに掛ける)
+-(CGFloat) contentsZoom
+{
+    CGFloat zoom = [[PreferenceModal prefForKey:kContentsZoom] doubleValue];
+    return (zoom > 0) ? MAX(kMinContentsZoom, MIN(kMaxContentsZoom, zoom)) : 1.0;
+}
+
+
+-(void) setContentsZoom:(CGFloat) zoom
+{
+    zoom = MAX(kMinContentsZoom, MIN(kMaxContentsZoom, zoom));
+    if (fabs(zoom - 1.0) < 0.01) zoom = 1.0;
+    [PreferenceModal setPref:[NSNumber numberWithDouble:zoom] forKey:kContentsZoom];
+    [self updateZoomButtons];
+    [self reloadTextContentsKeepingPosition];
+}
+
+
+-(BOOL) isShowingWebContents
+{
+    return _webviewController && [[_webviewController view] superview] == _contentsView;
+}
+
+
+-(void) updateZoomButtons
+{
+    if ([self isShowingWebContents]) {
+        [_largeButton setEnabled:[_webviewController canMakeTextLarger]];
+        [_smallButton setEnabled:[_webviewController canMakeTextSmaller]];
+    } else {
+        CGFloat zoom = [self contentsZoom];
+        [_largeButton setEnabled:(zoom < kMaxContentsZoom - 0.001)];
+        [_smallButton setEnabled:(zoom > kMinContentsZoom + 0.001)];
+    }
+}
+
+
+//-- reloadTextContentsKeepingPosition
+// 拡大率の変更後に, 先頭に見えていた文字の位置を保って本文を再表示する
+-(void) reloadTextContentsKeepingPosition
+{
+    if ([self isShowingWebContents]) return;
+    NSRect visible = [_textView visibleRect];
+    NSUInteger index = [_textView characterIndexForInsertionAtPoint:visible.origin];
+    [self reloadContents];
+    if (index > 0 && index < [[_textView textStorage] length]) {
+        [_textView scrollRangeToVisible:NSMakeRange(index, 0)];
+    }
+}
+
+
+-(IBAction) makeTextLarger:(id)sender
+{
+    if ([self isShowingWebContents]) {
+        [_webviewController makeTextLarger:sender];
+        [self updateZoomButtons];
+    } else {
+        [self setContentsZoom:[self contentsZoom] * kContentsZoomStep];
+    }
+}
+
+
+-(IBAction) makeTextSmaller:(id)sender
+{
+    if ([self isShowingWebContents]) {
+        [_webviewController makeTextSmaller:sender];
+        [self updateZoomButtons];
+    } else {
+        [self setContentsZoom:[self contentsZoom] / kContentsZoomStep];
+    }
+}
+
+
+-(IBAction) makeTextStandardSize:(id)sender
+{
+    if ([self isShowingWebContents]) {
+        [_webviewController makeTextStandardSize:sender];
+        [self updateZoomButtons];
+    } else {
+        [self setContentsZoom:1.0];
+    }
 }
 
 
@@ -168,8 +265,10 @@ NSInteger const DIRECTION_OVER_BOTTOM = 1;
 // content viewに合わせてtoolbarを切り替える
 -(void) adjustToolbar:(NSView*) view
 {
-    [_largeButton setHidden:![view isKindOfClass:[WebView class]]];
-	[_smallButton setHidden:![view isKindOfClass:[WebView class]]];
+    BOOL canZoom = (view == _textContentsView) || (_webviewController && view == [_webviewController view]);
+    [_largeButton setHidden:!canZoom];
+	[_smallButton setHidden:!canZoom];
+    [self updateZoomButtons];
 	[_showGaijiButton setHidden:!(view == _textContentsView)]; 
 	[_contentsConinuityButton setHidden:!(view == _textContentsView)]; 
 }
@@ -239,11 +338,24 @@ NSInteger const DIRECTION_OVER_BOTTOM = 1;
 	}
 }
 
+//-- currentURL
+// 表示している項目の URL
+-(NSURL*) currentURL
+{
+	return [_history currentURL];
+}
+
+
 //-- contentsParamator
 // 文章のパラメタ
 -(NSDictionary*) contentsParamator
 {
 	NSFont* contentsFont = [PreferenceModal fontForKey:kContentsFont];
+    CGFloat zoom = [self contentsZoom];
+    if (zoom != 1.0) {
+        NSFont* zoomed = [NSFont fontWithDescriptor:[contentsFont fontDescriptor] size:[contentsFont pointSize] * zoom];
+        if (zoomed) contentsFont = zoomed;
+    }
 	NSFont* scriptFont = [NSFont fontWithName:[contentsFont fontName] size:([contentsFont pointSize]*0.75)];
 	
 	NSColor* contentsColor = [PreferenceModal colorForKey:kContentsColor];
@@ -496,15 +608,6 @@ NSInteger const DIRECTION_OVER_BOTTOM = 1;
         webViewController.history = _history;
         webViewController.indicator = _progressIndicator;
         
-        WebView* webview = [self.webviewController webview];
-		[EBStyleSheet sharedStyleSheet];
-		
-        [_largeButton setAction:@selector(makeTextLarger:)];
-		[_largeButton setTarget:webview];
-		[_largeButton bind:@"enabled" toObject:webview withKeyPath:@"canMakeTextLarger" options:nil];
-		[_smallButton setAction:@selector(makeTextSmaller:)];
-		[_smallButton setTarget:webview];
-		[_smallButton bind:@"enabled" toObject:webview withKeyPath:@"canMakeTextSmaller" options:nil];
 	}
 	
 	NSString* urlString = [url absoluteString];
@@ -960,6 +1063,22 @@ NSInteger const DIRECTION_OVER_BOTTOM = 1;
 		}else if([scheme isEqualToString:@"ebmovie"]){
 			[self playMovie:url];
             returnCode = YES;
+		}else if([scheme isEqualToString:kLookupURLScheme]){
+			// 他の辞書形式の本文中の参照語: その語で引き直す
+			NSURLComponents* components = [NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO];
+			NSString* word = nil;
+			for (NSURLQueryItem* item in [components queryItems]) {
+				if ([[item name] isEqualToString:@"q"]) word = [item value];
+			}
+			if ([word length] > 0) {
+				[_windowController setInputText:word];
+				[_windowController searchWord:word max:[[PreferenceModal prefForKey:kSearchAllMax] intValue]];
+				[_windowController selectFirstHeading];
+			}
+			returnCode = YES;
+		}else if([scheme isEqualToString:@"http"] || [scheme isEqualToString:@"https"] || [scheme isEqualToString:@"mailto"]){
+			[[NSWorkspace sharedWorkspace] openURL:url];
+			returnCode = YES;
 		}
         
 	}
@@ -974,7 +1093,7 @@ NSInteger const DIRECTION_OVER_BOTTOM = 1;
 -(EBLocation) locationFromURL:(NSURL*) url
 {
     NSArray* path = [[url path] pathComponents];
-    EBLocation location;
+    EBLocation location = EBMakeLocation(0, -1, 0);
     
     if([path count] == 4){
         int ebookNumber = [[path objectAtIndex:1] intValue];

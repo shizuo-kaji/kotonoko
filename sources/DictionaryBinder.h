@@ -71,6 +71,7 @@ enum {
 }
 
 -(id) initWithDictionaryListItem:(DictionaryListItem*) item;
+-(id) dictionaryItem;	// 束ねている辞書 (EBDictionary, LocalDictionary, NetDictionary)
 +(SingleBinder*) binderWithDictionaryListItem:(DictionaryListItem*) item;
 -(NSArray*) search:(NSString*)word method:(ESearchMethod)method max:(NSInteger)maxHits paramator:(NSDictionary*)paramator;
 -(NSArray*) multiSearch:(NSArray*)entries index:(NSInteger)index max:(NSInteger)maxHits paramator:(NSDictionary*)paramator;

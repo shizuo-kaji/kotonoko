@@ -5,6 +5,7 @@
 //
 
 #import "BGButtonCell.h"
+#import "PreferenceUtilities.h"
 
 
 @implementation BGButtonCell
@@ -21,7 +22,7 @@
 		centerGradient = [[[NSGradient alloc] initWithStartingColor:[NSColor colorWithDeviceWhite:.89 alpha:1.0]
                                                         endingColor:[NSColor colorWithDeviceWhite:.74 alpha:1.0]]
                           autorelease];
-	}else if([self state] == NSOnState){
+	}else if([self state] == NSControlStateValueOn){
 		centerGradient = [[[NSGradient alloc] initWithStartingColor:[NSColor colorWithDeviceRed:.78 green:.85 blue:.95 alpha:1.0]
                                                         endingColor:[NSColor colorWithDeviceRed:.62 green:.69 blue:.80 alpha:1.0]]
                           autorelease];
@@ -52,16 +53,18 @@
     [NSGraphicsContext restoreGraphicsState];	
  */
     
-    NSColor* borderLineColor = [NSColor colorWithDeviceWhite:.63 alpha:1.0];
+    BOOL dark = [PreferenceUtilities isDarkAppearance:[view effectiveAppearance]];
+    NSColor* borderLineColor = [NSColor colorWithDeviceWhite:(dark ? .38 : .63) alpha:1.0];
     
     NSColor* backgroundColor;
     if([self isHighlighted]){
-        backgroundColor = [NSColor colorWithDeviceWhite:.75f alpha:1.0f];
-    }else if([self state] == NSOnState){ // 16
-        backgroundColor = [NSColor colorWithDeviceRed:.62 green:.69 blue:.85 alpha:1.0];
+        backgroundColor = [NSColor colorWithDeviceWhite:(dark ? .34f : .75f) alpha:1.0f];
+    }else if([self state] == NSControlStateValueOn){ // 16
+        backgroundColor = dark ? [NSColor colorWithDeviceRed:.24 green:.31 blue:.47 alpha:1.0]
+                               : [NSColor colorWithDeviceRed:.62 green:.69 blue:.85 alpha:1.0];
         //backgroundColor = [NSColor colorWithDeviceRed:.67f green:.84f blue:1.0f alpha:1.0];
     }else{
-        backgroundColor = [NSColor colorWithDeviceWhite:.85f alpha:1.0f];
+        backgroundColor = [NSColor colorWithDeviceWhite:(dark ? .22f : .85f) alpha:1.0f];
     }
     
     NSRect  bounds = frame;
@@ -95,7 +98,7 @@
 	[parapraphStyle setLineBreakMode:[self lineBreakMode]];
 	NSDictionary* stringAttributes = [NSDictionary dictionaryWithObjectsAndKeys:
 		[self font], NSFontAttributeName,
-		[NSColor blackColor], NSForegroundColorAttributeName,
+		([PreferenceUtilities isDarkAppearance:[view effectiveAppearance]] ? [NSColor colorWithWhite:.9 alpha:1.0] : [NSColor blackColor]), NSForegroundColorAttributeName,
 		parapraphStyle, NSParagraphStyleAttributeName, nil];
 	[[self title] drawInRect:innerRect withAttributes:stringAttributes];
 	[NSGraphicsContext restoreGraphicsState];	

@@ -8,7 +8,6 @@
 #import "PreferenceModal.h"
 #import "EBookUtilities.h"
 
-#import <WebKit/WebKit.h>
 
 static PreferenceModal* sSharedPreferenceModal = nil;
 
@@ -61,6 +60,11 @@ static NSDictionary *defaultValues()
 			[NSDictionary dictionary], kDictionaryIdTable,
             [NSDictionary dictionary], kSecureBookmarkTable,
             [NSNumber numberWithInt:kTextOrientationHorizontal], kTextOrientation,
+            [NSNumber numberWithDouble:1.0], kContentsZoom,
+            [NSNumber numberWithBool:NO], kUseNetDictionaries,
+            [NSNumber numberWithBool:NO], kUseSystemDictionaries,
+            [NSNumber numberWithBool:YES], kLemmaSearch,
+            [NSNumber numberWithBool:YES], kGlobalHotKey,
 			nil];
     }
     return defaults;
@@ -88,11 +92,27 @@ static NSDictionary *defaultValues()
 }
 
 
+//-- setPref:forKey:
+// 設定値を変更する (KVO で監視しているオブジェクトに通知される)
++(void) setPref:(id) value forKey:(NSString*) key
+{
+	[[PreferenceModal sharedPreference] setValue:value forKey:key];
+}
+
+
 //-- colorForKey
-// 色設定値を返す
+// 色設定値を返す.
+// 設定値は白地を前提にした色なので, ダークモードでは読みやすく補正した色に自動で切り替わる動的な色を返す.
 +(NSColor*) colorForKey:(NSString*) key
 {
-	return [PreferenceUtilities transforColorNameToColor:[PreferenceModal prefForKey:key]];
+	id value = [PreferenceModal prefForKey:key];
+	if (![value isKindOfClass:[NSString class]] || [[value componentsSeparatedByString:@" "] count] < 3){
+		value = [defaultValues() objectForKey:key];
+	}
+	NSColor* color = [PreferenceUtilities transforColorNameToColor:value];
+	ColorRole role = ([key isEqualToString:kFindColor] || [key isEqualToString:kDictionaryBackgroundColor])
+		? kColorRoleBackground : kColorRoleForeground;
+	return [PreferenceUtilities adaptiveColorFromColor:color role:role];
 }
 
 

@@ -9,6 +9,8 @@
 #import "EBook.h"
 #import "LineTextAttachmentCell.h"
 
+NSAttributedStringKey const KotonokoAlternativeTextAttributeName = @"KotonokoAlternativeText";
+
 @implementation EBookContainer
 @synthesize ebook = _ebook;
 @synthesize paramator = _paramator;
@@ -128,7 +130,7 @@
 {
 	if(center){
 		NSMutableParagraphStyle* style = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-		[style setAlignment:NSCenterTextAlignment];
+		[style setAlignment:NSTextAlignmentCenter];
 		[_attribute setObject:style forKey:NSParagraphStyleAttributeName];
 	}else{
 		[_attribute removeObjectForKey:NSParagraphStyleAttributeName];
@@ -149,7 +151,7 @@
 		color = [_attribute objectForKey:NSForegroundColorAttributeName];
 	}
 	if(!color){
-		color = [NSColor colorWithCalibratedRed:0.0 green:0.0 blue:0.0 alpha:1.0];
+		color = [NSColor textColor];
 	}
 	return color;
 }
@@ -243,9 +245,33 @@
 // 画像を挿入する
 -(void) appendImage:(NSImage*) image
 {
-	NSTextAttachment* attachment = [[NSTextAttachment alloc] init];
+	[self appendImage:image tintColor:nil];
+}
+
+
+//-- appendImage:tintColor:
+// 単色の画像 (外字) を挿入する. color が指定された場合は描画時の外観に合わせてその色で塗る
+-(void) appendImage:(NSImage*) image tintColor:(NSColor*) color alternative:(NSString*) alternative
+{
+	NSUInteger start = [_string length];
+	[self appendImage:image tintColor:color];
+	if ([alternative length] > 0 && [_string length] > start) {
+		[_string addAttribute:KotonokoAlternativeTextAttributeName value:alternative range:NSMakeRange(start, 1)];
+	}
+}
+
+
+-(void) appendImage:(NSImage*) image tintColor:(NSColor*) color
+{
+	// リッチテキストでコピーできるように画像のデータも持たせる (表示には下の cell を使う)
+	NSData* data = [image TIFFRepresentation];
+	NSFileWrapper* wrapper = data ? [[NSFileWrapper alloc] initRegularFileWithContents:data] : nil;
+	[wrapper setPreferredFilename:@"image.tiff"];
+	NSTextAttachment* attachment = [[NSTextAttachment alloc] initWithFileWrapper:wrapper];
 	
-	NSTextAttachmentCell* cell = [[NSTextAttachmentCell alloc] initImageCell:image];
+	NSTextAttachmentCell* cell = (color != nil)
+		? [[TintedImageAttachmentCell alloc] initImageCell:image tintColor:color]
+		: [[NSTextAttachmentCell alloc] initImageCell:image];
 	[attachment setAttachmentCell:cell];
 	NSUInteger start = [_string length];
 	[_string appendAttributedString:[NSAttributedString attributedStringWithAttachment:attachment]];

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Hosts</key>
+	<array>
+		<string>ja.wiktionary.org</string>
+	</array>
+	<key>InputEncoding</key>
+	<string>UTF-8</string>
+	<key>SearchMethods</key>
+	<array>
+		<dict>
+			<key>SearchID</key>
+			<integer>0</integer>
+			<key>SearchURL</key>
+			<string>https://ja.wiktionary.org/w/index.php</string>
+			<key>Template</key>
+			<string>?search={searchTerms}</string>
+			<key>Title</key>
+			<string>Look up</string>
+		</dict>
+	</array>
+	<key>ShortName</key>
+	<string>Wiktionary (ja)</string>
+	<key>Version</key>
+	<real>1.0</real>
+	<key>title</key>
+	<string>Wiktionary (ja)</string>
+</dict>
+</plist>

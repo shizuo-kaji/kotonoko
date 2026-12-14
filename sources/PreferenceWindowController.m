@@ -241,7 +241,7 @@ static PreferenceWindowController *sSharedInstance = nil;
     NSUInteger styleMask = [_preferenceWindow styleMask];
     
     [_preferenceWindow setStyleMask:
-     (viewHeightSizable ? (styleMask | NSResizableWindowMask) : (styleMask & ~NSResizableWindowMask))];
+     (viewHeightSizable ? (styleMask | NSWindowStyleMaskResizable) : (styleMask & ~NSWindowStyleMaskResizable))];
 	//[_preferenceWindow setShowsResizeIndicator:viewHeightSizable];
 	
     NSButton *zoomButton = [_preferenceWindow standardWindowButton:NSWindowZoomButton];
@@ -415,8 +415,12 @@ static PreferenceWindowController *sSharedInstance = nil;
     [newItem setMenuFormRepresentation:[item menuFormRepresentation]];
     
     if ([newItem view]!=NULL) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+		// 項目の幅を元の view と同じにする (自動レイアウトに任せると幅が変わるため)
 		[newItem setMinSize:[[item view] bounds].size];
 		[newItem setMaxSize:[[item view] bounds].size];
+#pragma clang diagnostic pop
     }
     return newItem;
 }

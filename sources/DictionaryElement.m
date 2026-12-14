@@ -7,7 +7,6 @@
 
 
 #import "DictionaryElement.h"
-#import "EBStyleSheet.h"
 
 @implementation DictionaryElement
 //-- initWithHeading:page:offset

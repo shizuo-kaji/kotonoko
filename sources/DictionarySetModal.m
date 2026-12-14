@@ -146,7 +146,7 @@ static void* kDictionariesBindingIdentifier = (void*) @"dictionaries";
 {
 	[self willChangeValueForKey:@"selectedDictionary"];
 	_selectedDictionary = [[_dictionarySetController selectedObjects] lastObject];
-	if(!_selectedDictionary || ![_selectedDictionary isKindOfClass:[NSDictionary class]] || [_selectedDictionary valueForKey:@"title"] == NSNoSelectionMarker){
+	if(!_selectedDictionary || ![_selectedDictionary isKindOfClass:[NSDictionary class]] || [_selectedDictionary valueForKey:@"title"] == [NSBindingSelectionMarker noSelectionMarker]){
 		_selectedDictionary = nil;
 	}
 	[self didChangeValueForKey:@"selectedDictionary"];

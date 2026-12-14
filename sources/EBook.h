@@ -59,6 +59,7 @@ extern NSString *const EBTagAttributes;
 @property (strong) NSURL* securityScopeBookmark;
 
 + (void) initalizeLibrary : (BOOL) inInit;
++ (NSUInteger) allocateEBookNumber; // EPWING 以外の辞書と共通の辞書番号
 
 - (id) init;
 - (void) dealloc;
@@ -77,6 +78,13 @@ extern NSString *const EBTagAttributes;
 
 - (NSAttributedString*) copyrightWithParamator:(NSDictionary*) paramator;
 - (NSString*) directoryName;
+- (int) activeSubbook;
+// 本 (CATALOGS のあるフォルダ) のパス
+- (NSString*) bookPath;
+// 副本のフォルダの実際のパス (全文索引の更新確認に使う)
+- (NSString*) subbookDirectoryPath;
+// 本文を先頭から順にプレーンテキストで読む. block が NO を返すと中断し, NO を返す.
+- (BOOL) enumerateTextUsingBlock:(BOOL (^)(NSString* text, EBLocation location, double fraction))block;
 
 - (NSImage*) imageAt:(EBLocation)inLocate type:(EBImageType)inStyle size:(SSize)inSize;
 - (NSData*) movieByName : (NSString*) inPath;

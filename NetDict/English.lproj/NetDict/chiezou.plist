@@ -14,18 +14,18 @@
 			<key>SearchID</key>
 			<integer>0</integer>
 			<key>SearchURL</key>
-			<string>http://kotobank.jp/word/</string>
+			<string>https://kotobank.jp/search</string>
 			<key>Template</key>
-			<string>{searchTerms}</string>
+			<string>?q={searchTerms}</string>
 			<key>Title</key>
-			<string>Include</string>
+			<string>Includes</string>
 		</dict>
 	</array>
 	<key>ShortName</key>
-	<string>kotobank.jp</string>
+	<string>Kotobank</string>
 	<key>Version</key>
-	<integer>1</integer>
+	<real>1.0</real>
 	<key>title</key>
-	<string>kotobank.jp</string>
+	<string>Kotobank</string>
 </dict>
 </plist>

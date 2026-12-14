@@ -3,6 +3,7 @@
 //
 //	Copyright 2001 - 2014 Atsushi Tagami. All rights reserved.
 //
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <objc/objc-runtime.h>
 
 #import "ELDefines.h"
@@ -29,6 +30,10 @@ NSString* const EBFontPanelDictionaryIdentifier = @"FontPanelDitionary";
         _selectedFonts = [[NSIndexSet alloc] init];
         [self.window setMenu:nil];
         [self.window center];
+        // 外字表の区切り線と余白を外観 (ライト/ダーク) に追従する色にする
+        [_matrixView setBackgroundColor:[NSColor gridColor]];
+        [_matrixView setCellBackgroundColor:[NSColor textBackgroundColor]];
+        [[_matrixView enclosingScrollView] setBackgroundColor:[NSColor textBackgroundColor]];
 	}
     return self;
 }
@@ -125,7 +130,7 @@ NSString* const EBFontPanelDictionaryIdentifier = @"FontPanelDitionary";
     _panel = [NSSavePanel savePanel];
 	
     [_panel setCanSelectHiddenExtension:YES];
-    [_panel setAllowedFileTypes:[NSArray arrayWithObject:kPlistFileType]];
+    [_panel setAllowedContentTypes:@[[UTType typeWithFilenameExtension:kPlistFileType] ?: UTTypePropertyList]];
 	[_formatPopup selectItemWithTag:kFileFormat2x];
 	[_panel setAccessoryView:_accessoryView];
     [_panel setDirectoryURL:[NSURL fileURLWithPath:NSHomeDirectory()]];
@@ -159,9 +164,9 @@ NSString* const EBFontPanelDictionaryIdentifier = @"FontPanelDitionary";
 {
 	NSInteger tag = [[sender selectedItem] tag];
 	if(tag == kFileFormat1x){
-		[_panel setAllowedFileTypes:[NSArray arrayWithObject:kGaijiFileType]];
+		[_panel setAllowedContentTypes:@[[UTType typeWithFilenameExtension:kGaijiFileType] ?: UTTypeData]];
 	}else{
-		[_panel setAllowedFileTypes:[NSArray arrayWithObject:kPlistFileType]];
+		[_panel setAllowedContentTypes:@[[UTType typeWithFilenameExtension:kPlistFileType] ?: UTTypePropertyList]];
 	}
 }
 

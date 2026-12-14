@@ -1387,7 +1387,7 @@
 							<object class="NSButtonCell" id="1067432200">
 								<int key="NSCellFlags">-2080374784</int>
 								<int key="NSCellFlags2">0</int>
-								<string key="NSContents">Horaizonal</string>
+								<string key="NSContents">Horizontal</string>
 								<reference key="NSSupport" ref="473640457"/>
 								<reference key="NSControlView" ref="694225622"/>
 								<int key="NSTag">1001</int>
@@ -1761,7 +1761,7 @@ y7bMNcy1zTXNtc42zrbPN8+40DnQutE80b7SP9LB00TTxtRJ1MvVTtXR1lXW2Ndc1+DYZNjo2WzZ8dp2
 										<string key="NSClassName">NSImage</string>
 										<string key="NSResourceName">icon_horizonal</string>
 									</object>
-									<string key="NSSegmentItemLabel">Horizonal</string>
+									<string key="NSSegmentItemLabel">Horizontal</string>
 									<int key="NSSegmentItemTag">1001</int>
 									<int key="NSSegmentItemImageScaling">0</int>
 								</object>

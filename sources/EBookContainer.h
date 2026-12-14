@@ -9,6 +9,9 @@
 
 @class EBook;
 
+// 外字の画像に付ける代替文字 (プレーンテキストでコピーするときに使う)
+extern NSAttributedStringKey const KotonokoAlternativeTextAttributeName;
+
 @interface EBookContainer : NSObject {
 	EBook*			__weak _ebook;
 	NSDictionary*	_paramator;
@@ -50,6 +53,8 @@
 -(NSColor*) currentTextColor;
 
 -(void) appendImage:(NSImage*) string;
+-(void) appendImage:(NSImage*) image tintColor:(NSColor*) color;
+-(void) appendImage:(NSImage*) image tintColor:(NSColor*) color alternative:(NSString*) alternative;
 
 @end;
 

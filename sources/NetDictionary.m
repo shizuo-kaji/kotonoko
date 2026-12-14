@@ -177,6 +177,28 @@
 }
 
 
+#pragma mark URL
+//-- percentEncode:encoding:
+// 検索語を指定の文字コードで URL の一部として使える形にする
++(NSString*) percentEncode:(NSString*) word encoding:(NSStringEncoding) encoding
+{
+    if (encoding == 0 || encoding == kCFStringEncodingInvalidId) encoding = NSUTF8StringEncoding;
+    NSData* data = [word dataUsingEncoding:encoding allowLossyConversion:YES];
+    if (!data) data = [word dataUsingEncoding:NSUTF8StringEncoding];
+    const unsigned char* bytes = [data bytes];
+    NSMutableString* result = [NSMutableString stringWithCapacity:[data length] * 3];
+    for (NSUInteger i = 0; i < [data length]; i++) {
+        unsigned char c = bytes[i];
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.' || c == '~') {
+            [result appendFormat:@"%c", c];
+        } else {
+            [result appendFormat:@"%%%02X", c];
+        }
+    }
+    return result;
+}
+
+
 #pragma mark DictionaryProtocol
 //-- search:method:max:paramator
 // 検索
@@ -202,9 +224,9 @@
 		NSString* searchURL = [methodParamator objectForKey:@"SearchURL"];
 		NSString* identify = [self valueForKey:@"id"];
 		if (template && [template isKindOfClass:[NSString class]]) {
-			NSString* url = [NSString stringWithFormat:@"web://%@/%@%@", identify, searchURL,
-							 [template stringByReplacingOccurrencesOfString:@"{searchTerms}" withString:word]];
-			NSString* escapedURL = [url stringByAddingPercentEscapesUsingEncoding:encoding];
+			NSString* escapedURL = [NSString stringWithFormat:@"web://%@/%@%@", identify, searchURL,
+							 [template stringByReplacingOccurrencesOfString:@"{searchTerms}"
+                                                                 withString:[NetDictionary percentEncode:word encoding:encoding]]];
 			NSAttributedString* heading = [[NSAttributedString alloc] initWithString:word
 																		   attributes:[paramator objectForKey:EBTextAttributes]];
 			[array addObject:[DictionaryElement elementWithHeading:heading url:escapedURL]];

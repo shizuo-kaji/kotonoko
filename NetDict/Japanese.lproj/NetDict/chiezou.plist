@@ -14,9 +14,9 @@
 			<key>SearchID</key>
 			<integer>0</integer>
 			<key>SearchURL</key>
-			<string>http://kotobank.jp/word/</string>
+			<string>https://kotobank.jp/search</string>
 			<key>Template</key>
-			<string>{searchTerms}</string>
+			<string>?q={searchTerms}</string>
 			<key>Title</key>
 			<string>を含む</string>
 		</dict>
@@ -24,7 +24,7 @@
 	<key>ShortName</key>
 	<string>コトバンク</string>
 	<key>Version</key>
-	<real>1</real>
+	<real>1.0</real>
 	<key>title</key>
 	<string>コトバンク</string>
 </dict>

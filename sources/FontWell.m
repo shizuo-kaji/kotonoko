@@ -80,7 +80,7 @@ static void *kFontValueBindingIdentifier = (void *) @"FontValue";
 //
 - (void) deactivate
 {
-	[self setState:NSOffState];
+	[self setState:NSControlStateValueOff];
 	if([[NSFontPanel sharedFontPanel] delegate] == self){
 		[[NSFontPanel sharedFontPanel] setDelegate:nil];
 	}
@@ -90,10 +90,10 @@ static void *kFontValueBindingIdentifier = (void *) @"FontValue";
 - (void)_pushed:(id)sender
 {
 	NSInteger state = [self state];
-	if (state == NSOnState) {
+	if (state == NSControlStateValueOn) {
 		[self activate];
 	}
-	if (state == NSOffState) {
+	if (state == NSControlStateValueOff) {
 		[self deactivate];
 	}
 }

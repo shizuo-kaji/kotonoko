@@ -6,6 +6,7 @@
 
 
 
+#import "FullTextIndexer.h"
 #import "EBook.h"
 #import "DictionaryListItem.h"
 #import "PreferenceModal.h"
@@ -232,6 +233,9 @@
 		 paramator:(NSDictionary*)paramator
 {
 	EBook* ebook = [self valueForKey:@"ebook"];
+	if(method == kSearchMethodFullText){
+		return [FullTextIndexer searchDictionary:self word:word max:maxHits paramator:paramator];
+	}
 	if(method < kSearchMethodMulti){
 		if(ebook && [ebook haveSearchMethod:method] == YES){
 			return [ebook search:word method:method max:maxHits paramator:paramator];
@@ -247,6 +251,9 @@
 // 指定する検索メソッドを所持しているかどうかのチェック
 -(BOOL) hasSearchMethod:(ESearchMethod) method
 {
+	if(method == kSearchMethodFullText){
+		return [FullTextIndexer hasIndexForDictionary:self];
+	}
 	EBook* ebook = [self valueForKey:@"ebook"];
 	if(ebook && [ebook haveSearchMethod:method] == YES){
 		return YES;
@@ -276,6 +283,9 @@
 		[searchMethods addObject:[NSDictionary dictionaryWithObjectsAndKeys:
 								  [NSNumber numberWithInt:kSearchMethodKeyword], @"tag",
 								  @"Keyword Search", @"title", nil]];
+	}
+	if([self hasSearchMethod:kSearchMethodFullText]){
+		[searchMethods addObject:@{@"tag": @(kSearchMethodFullText), @"title": @"Full Text Search"}];
 	}
 	if([self hasSearchMethod:kSearchMethodMulti]){
 		if([searchMethods count] > 0){

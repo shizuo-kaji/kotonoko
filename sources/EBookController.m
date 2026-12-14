@@ -13,6 +13,7 @@
 #import "FontNameToFontFamilyTransformer.h"
 #import "PreferenceWindowController.h"
 #import "PreferenceModal.h"
+#import "PreferenceUtilities.h"
 #import "ACMenuBinder.h"
 
 #import "EBook.h"
@@ -31,10 +32,19 @@
 #import "PasteboardWatcher.h"
 
 #import "AcknowledgmentsWindowController.h"
+#import "ToolsController.h"
 
 NSString* const EBPasteboardSearchBindingsIdentifier = @"pasteboardSearch";
 
 @implementation EBookController
+
+
+//--- applicationWillFinishLaunching
+// 起動時に渡される URL (kotonoko://…) を受け取れるように, ここで登録する
+- (void) applicationWillFinishLaunching:(NSNotification *)aNotification
+{
+	[[ToolsController sharedController] registerURLHandler];
+}
 
 
 //--- applicationDidFinishLaunching
@@ -43,6 +53,13 @@ NSString* const EBPasteboardSearchBindingsIdentifier = @"pasteboardSearch";
 {
 	_binderManager = nil;
 	self.acknowledgmentsWindowController = nil;
+	// 灰色の単色アイコンは, ダークモードでは明るい灰色で描くようにする
+	// (ON 状態用の色付きアイコン *_on は対象外)
+	[PreferenceUtilities registerAdaptiveImagesNamed:@[@"navibar_back", @"navibar_forward", @"navibar_large", @"navibar_small",
+													   @"navibar_coninuity", @"navibar_gaiji",
+													   @"icon_add", @"icon_delete", @"icon_automatic", @"icon_horizonal",
+													   @"icon_vertical", @"icon_underline", @"icon_bitmap", @"icon_font"]
+										   darkColor:[NSColor colorWithWhite:0.78 alpha:1.0]];
 	// ValueTransformerの登録
 	[NSValueTransformer setValueTransformer:[[FontNameToFontTransformer alloc] init]
 									forName:[FontNameToFontTransformer className]];
@@ -112,6 +129,9 @@ NSString* const EBPasteboardSearchBindingsIdentifier = @"pasteboardSearch";
 	_fontPanelController = nil;
 	
 	_pasteboardWatcher = [[PasteboardWatcher alloc] initWithDelegate:self];
+	
+	// メニューの追加, ホットキー, 起動時に渡された URL の処理
+	[[ToolsController sharedController] applicationDidLoadDictionaries];
     
     
    if([aNotification userInfo] != nil && [[[aNotification userInfo] objectForKey:kAllDictionariesIsLoaded] boolValue] == NO){
@@ -378,15 +398,15 @@ NSString* const EBPasteboardSearchBindingsIdentifier = @"pasteboardSearch";
     
     // check pboard type
     types = [pboard types];
-    if([types containsObject:NSStringPboardType] == NO) {
-        *error = @"Error: paste board doesn't contain NSStringPboardType";
+    if([types containsObject:NSPasteboardTypeString] == NO) {
+        *error = @"Error: paste board doesn't contain NSPasteboardTypeString";
         return;
     }
     
     // get paste board string
-    lookupWord = [pboard stringForType:NSStringPboardType];
+    lookupWord = [pboard stringForType:NSPasteboardTypeString];
     if (lookupWord == nil || [lookupWord length] <=0) {
-        *error = @"Error: paste board doesn't contain NSStringPboardType";
+        *error = @"Error: paste board doesn't contain NSPasteboardTypeString";
         return;
     }
 	[NSApp activateIgnoringOtherApps:YES];
@@ -410,7 +430,7 @@ NSString* const EBPasteboardSearchBindingsIdentifier = @"pasteboardSearch";
 -(void) searchPasteboardString
 {
 	NSPasteboard *pboard = [NSPasteboard generalPasteboard];
-	NSArray *acceptableType = [NSArray arrayWithObjects:NSStringPboardType, NSRTFPboardType, nil];
+	NSArray *acceptableType = [NSArray arrayWithObjects:NSPasteboardTypeString, NSPasteboardTypeRTF, nil];
 	NSString *type = [pboard availableTypeFromArray:acceptableType];
 	if(type != nil) {
 		NSString *pboardData = [pboard stringForType:type];
@@ -481,7 +501,7 @@ NSString* const EBPasteboardSearchBindingsIdentifier = @"pasteboardSearch";
 -(EBLocation) locationFromURL:(NSURL*) url
 {
 	NSArray* path = [[url path] pathComponents];
-	EBLocation location;
+	EBLocation location = EBMakeLocation(0, -1, 0);
 	
 	if([path count] == 4){
 		int ebookNumber = [[path objectAtIndex:1] intValue];

@@ -32,4 +32,5 @@
 -(NSArray*) searchMethods;
 
 -(BOOL)	isDictionaryHost:(NSString*) serverName;
++(NSString*) percentEncode:(NSString*) word encoding:(NSStringEncoding) encoding;
 @end

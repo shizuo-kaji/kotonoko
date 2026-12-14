@@ -45,6 +45,12 @@
 #define kSwipeBehavior @"swipeBehavior"
 #define kSecureBookmarkTable @"secureBookmarks"
 #define kTextOrientation @"textOrientation"
+#define kContentsZoom @"contentsZoom"
+#define kUseNetDictionaries @"useNetDictionaries"
+#define kUseSystemDictionaries @"useSystemDictionaries"
+#define kLemmaSearch @"lemmaSearch"
+#define kGlobalHotKey @"globalHotKey"
+#define kFullTextIndexMax @"fullTextIndexMax"
 
 
 typedef enum {

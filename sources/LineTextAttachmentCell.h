@@ -10,11 +10,24 @@
 
 
 @interface LineTextAttachmentCell : NSObject <NSTextAttachmentCell> {
-	NSTextAttachment* _attachment;
+	__weak NSTextAttachment* _attachment;
 	CGFloat	_width;
 }
 
-@property (strong, nonatomic) NSTextAttachment* attachment;
+@property (weak) NSTextAttachment* attachment;
 
+
+@end
+
+
+// 外字のような単色の画像を, 描画時の外観 (ライト/ダーク) に合わせた色で描く添付セル
+@interface TintedImageAttachmentCell : NSTextAttachmentCell {
+	NSImage* _tintedImage;
+	NSColor* _tintedColor;
+}
+
+@property (strong, nonatomic) NSColor* tintColor;
+
+-(id) initImageCell:(NSImage*) image tintColor:(NSColor*) color;
 
 @end

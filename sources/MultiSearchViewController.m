@@ -94,7 +94,7 @@ const NSInteger EBLayoutMargin = 20;
 	// 検索
 	NSInteger resultsMax = [[PreferenceModal prefForKey:kSearchAllMax] intValue];
 	[_windowController setContentsViewToDictionaryContents];
-	[_disclosureButton setState:NSOffState];
+	[_disclosureButton setState:NSControlStateValueOff];
     [_windowController searchEntries:[self entries] max:resultsMax];
 	// focusの移動
 	[_windowController moveFocusToHeading];
@@ -106,7 +106,7 @@ const NSInteger EBLayoutMargin = 20;
 -(IBAction) discloseSearchEntry:(id) sender
 {
 	NSInteger state = [_disclosureButton state];
-	if(state == NSOnState){
+	if(state == NSControlStateValueOn){
 		[self setContentsViewToSearchEntriesView];
 		[self moveFocus];
 	}else{
@@ -121,7 +121,7 @@ const NSInteger EBLayoutMargin = 20;
 -(void) setContentsViewToSearchEntriesView
 {
 	[_windowController setContentsView:_searchView withAnimation:YES];
-	[_disclosureButton setState:NSOnState];
+	[_disclosureButton setState:NSControlStateValueOn];
 }
 
 
@@ -188,7 +188,7 @@ const NSInteger EBLayoutMargin = 20;
 // 検索エントリの追加
 -(void) adjustEntriesView
 {
-	NSArray* colors = [NSColor controlAlternatingRowBackgroundColors];
+	NSArray* colors = [NSColor alternatingContentBackgroundColors];
 	NSInteger index = 0;
 	
 	NSView* view = [[_entriesArray lastObject] view];

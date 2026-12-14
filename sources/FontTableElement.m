@@ -7,6 +7,7 @@
 #import "ELDefines.h"
 #import "EBookUtilities.h"
 #import "FontTableElement.h"
+#import "PreferenceUtilities.h"
 
 
 
@@ -104,7 +105,9 @@
 // 大きめのイメージを返す
 -(NSImage*) largeImageRepresentation
 {
-	return MakeFontDataFromPath(_url, kFontImageSizeLarge);
+	// 外字は黒で作られるので, ダークモードでは明るい色で描かれるようにする
+	return [PreferenceUtilities adaptiveImage:MakeFontDataFromPath(_url, kFontImageSizeLarge)
+									darkColor:[NSColor colorWithWhite:0.87 alpha:1.0]];
 }
 
 //-- largeImageRepresentation
